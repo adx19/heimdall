@@ -8,7 +8,7 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   if (!token) throw new Error("You are signed out. Sign in again.");
   return fetch(`${config.apiUrl}${path}`, {
     ...init,
-    headers: { ...init?.headers, authorization: token, "content-type": "application/json" },
+    headers: { authorization: token, "content-type": "application/json" },
   });
 }
 
