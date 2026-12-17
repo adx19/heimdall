@@ -1,12 +1,14 @@
 import { ApiError, CreateHomeInput, Home } from "@heimdall/shared";
 import { fetchAuthSession } from "aws-amplify/auth";
-import { config } from "./config.ts";
+import { readAwsConfig } from "./config.ts";
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
+  const aws = readAwsConfig();
+  if (!aws) throw new Error("Heimdall is not configured yet.");
   const { tokens } = await fetchAuthSession();
   const token = tokens?.idToken?.toString();
   if (!token) throw new Error("You are signed out. Sign in again.");
-  return fetch(`${config.apiUrl}${path}`, {
+  return fetch(`${aws.apiUrl}${path}`, {
     ...init,
     headers: { authorization: token, "content-type": "application/json" },
   });
