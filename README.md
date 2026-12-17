@@ -3,6 +3,8 @@
 Heimdall turns spare devices (an old phone, a tablet, a laptop) into "ears" around a home for deaf and hard-of-hearing people.
 An ear recognises sounds like the doorbell or a smoke alarm on the device itself, and every receiver in the home gets an alert.
 
+Sound recognition runs on the ear device with Google's YAMNet model (through MediaPipe). Audio never leaves the device. Model and test clip credits are in [CREDITS.md](CREDITS.md).
+
 ## What you need
 
 - Node.js 26.15.0 (pinned in `.node-version`) and pnpm 12.29.0, both managed by [Vite+](https://viteplus.dev) (`vp`)
@@ -27,7 +29,13 @@ pnpm run dev        # http://localhost:5173
 pnpm run check
 ```
 
-This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest) and a browser smoke test (Playwright, in Chromium, Firefox and WebKit). `pnpm run fix` fixes formatting and lint issues it can.
+This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit) and the clip tests. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects. `pnpm run fix` fixes formatting and lint issues it can.
+
+To re-record the model's score traces in `fixtures/traces/` (replayed by the unit tests), run `RECORD_TRACES=1 pnpm --filter web run e2e --project clips`.
+
+## Try the ear
+
+Run `pnpm run dev`, open http://localhost:5173/#/ear, press **Start listening** and play a clip from `fixtures/clips/` near the microphone. The ear page works without signing in.
 
 ## Deploy it (AWS)
 

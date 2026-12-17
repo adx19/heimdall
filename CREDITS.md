@@ -1,0 +1,21 @@
+# Credits
+
+## Sound model
+
+- **YAMNet** audio event classifier, trained on AudioSet, by Google. Model file `web/public/models/yamnet.tflite` from the [MediaPipe Audio Classifier models](https://ai.google.dev/edge/mediapipe/solutions/audio/audio_classifier#models). Licence: Apache 2.0.
+- **MediaPipe Tasks Audio** (`@mediapipe/tasks-audio`) runs the model in the browser. Licence: Apache 2.0.
+
+## Test clips
+
+All clips are from [Freesound](https://freesound.org) and are released under [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain), checked on each sound's page on 17 Dec 2026. They were converted to 16 kHz mono WAV, given 1.5 s of silence before and 4 s after, and long ones were cut to 20 s. `cooker-whistles.wav` is three whistles cut from the source recording (5.2 s, 2.3 s and 1.9 s), with 5 s of silence between them.
+
+| File in `fixtures/clips/` | Title                                       | Author               | Source                                                           | Licence |
+| ------------------------- | ------------------------------------------- | -------------------- | ---------------------------------------------------------------- | ------- |
+| `doorbell.wav`            | doorbell1.wav                               | guitarguy1985        | https://freesound.org/people/guitarguy1985/sounds/69384/         | CC0     |
+| `smoke-alarm.wav`         | Smoke detector alarm, close perspective.wav | SpliceSound          | https://freesound.org/people/SpliceSound/sounds/369848/          | CC0     |
+| `baby-crying.wav`         | Baby Cry.wav                                | deleted_user_2104797 | https://freesound.org/people/deleted_user_2104797/sounds/346663/ | CC0     |
+| `cooker-whistles.wav`     | Pressure cooker whistle .m4a                | Jibanshil            | https://freesound.org/people/Jibanshil/sounds/536520/            | CC0     |
+| `mixer.wav`               | Blender.wav                                 | VSokorelos           | https://freesound.org/people/VSokorelos/sounds/346170/           | CC0     |
+| `tv-talk.wav`             | TV Talk                                     | magnuswaker          | https://freesound.org/people/magnuswaker/sounds/528350/          | CC0     |
+| `running-water.wav`       | Kitchen faucet                              | giddster             | https://freesound.org/people/giddster/sounds/336518/             | CC0     |
+| `music.wav`               | OrganLoop.ogg                               | MisterTood           | https://freesound.org/people/MisterTood/sounds/9320/             | CC0     |
