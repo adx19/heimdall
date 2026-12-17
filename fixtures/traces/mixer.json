@@ -1,0 +1,96 @@
+{
+  "clip": "mixer",
+  "expected": {},
+  "frames": [
+    { "t": 976, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 1000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 1504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 2000,
+      "scores": {
+        "doorbell": 0,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0.00390625,
+        "whistle": 0.00390625
+      }
+    },
+    {
+      "t": 2504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 3000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 3504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 4000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    { "t": 4504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 5000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 5504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 6000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 6504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    { "t": 7000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 7504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 8000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 8504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 9000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 9504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 10000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 10504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 11000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 11504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 12000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 12504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 13000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 13504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 14000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 14504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } }
+  ],
+  "top": [
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.08", "Vehicle 0.04", "Motor vehicle (road) 0.03"],
+    ["Inside, small room 0.08", "Roaring cats (lions, tigers) 0.08", "Animal 0.08"],
+    ["Vehicle 0.15", "Snoring 0.11", "Blender 0.08"],
+    ["Vehicle 0.15", "Sewing machine 0.11", "Mechanisms 0.08"],
+    ["Snoring 0.26", "Breathing 0.20", "Vehicle 0.08"],
+    ["Vehicle 0.20", "Motorcycle 0.20", "Snoring 0.15"],
+    ["Blender 0.67", "Tools 0.08", "Vehicle 0.08"],
+    ["Blender 0.74", "Vehicle 0.15", "Motor vehicle (road) 0.06"],
+    ["Blender 0.92", "Tools 0.08", "Power tool 0.06"],
+    ["Blender 0.67", "Vehicle 0.33", "Motorcycle 0.15"],
+    ["Blender 0.92", "Vehicle 0.15", "Inside, small room 0.06"],
+    ["Blender 0.89", "Inside, small room 0.04", "Tools 0.04"],
+    ["Blender 0.94", "Motorcycle 0.08", "Vehicle 0.06"],
+    ["Vehicle 0.41", "Engine 0.41", "Accelerating, revving, vroom 0.33"],
+    ["Vehicle 0.50", "Motorcycle 0.20", "Motor vehicle (road) 0.20"],
+    ["Vehicle 0.50", "Motorcycle 0.33", "Motor vehicle (road) 0.26"],
+    ["Roaring cats (lions, tigers) 0.41", "Roar 0.33", "Wild animals 0.26"],
+    ["Liquid 0.20", "Pour 0.20", "Water 0.20"],
+    ["Silence 0.20", "Drip 0.06", "Plop 0.04"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"]
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "clip": "cooker-whistles",
+  "expected": { "whistle": 3 },
+  "frames": [
+    { "t": 976, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 1000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 1504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0.0078125 }
+    },
+    {
+      "t": 2000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.03125, "baby_crying": 0, "whistle": 0.73828125 }
+    },
+    {
+      "t": 2504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.0078125, "baby_crying": 0, "whistle": 0.5859375 }
+    },
+    {
+      "t": 3000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.4140625 }
+    },
+    {
+      "t": 3504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.33203125 }
+    },
+    {
+      "t": 4000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.33203125 }
+    },
+    {
+      "t": 4504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0.5 }
+    },
+    {
+      "t": 5000,
+      "scores": {
+        "doorbell": 0,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0.33203125
+      }
+    },
+    {
+      "t": 5504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.33203125 }
+    },
+    {
+      "t": 6000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0.1484375 }
+    },
+    {
+      "t": 6504,
+      "scores": {
+        "doorbell": 0,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0.26171875
+      }
+    },
+    {
+      "t": 7000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.01171875, "baby_crying": 0, "whistle": 0.109375 }
+    },
+    { "t": 7504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 8000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 8504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 9000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 9504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 10000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 10504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 11000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 11504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 12000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.015625, "baby_crying": 0, "whistle": 0.5 }
+    },
+    {
+      "t": 12504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.5859375 }
+    },
+    {
+      "t": 13000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0.5 }
+    },
+    {
+      "t": 13504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.5859375 }
+    },
+    {
+      "t": 14000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0.4140625 }
+    },
+    {
+      "t": 14504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.0078125, "baby_crying": 0, "whistle": 0.08203125 }
+    },
+    { "t": 15000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 16000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 16504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 17000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 17504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 18000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 18504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 19000,
+      "scores": {
+        "doorbell": 0,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0.00390625
+      }
+    },
+    {
+      "t": 19504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.1484375 }
+    },
+    {
+      "t": 20000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.19921875 }
+    },
+    {
+      "t": 20504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.26171875 }
+    },
+    {
+      "t": 21000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.1484375 }
+    },
+    {
+      "t": 21504,
+      "scores": {
+        "doorbell": 0,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0.00390625
+      }
+    },
+    { "t": 22000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 22504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 23000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 23504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 24000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 24504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 25000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 25504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 26000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } }
+  ],
+  "top": [
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.06", "Insect 0.06", "Animal 0.06"],
+    ["Steam 0.74", "Hiss 0.67", "Water 0.41"],
+    ["Steam 0.59", "Hiss 0.59", "Water 0.33"],
+    ["Steam 0.41", "Hiss 0.33", "Spray 0.20"],
+    ["Steam 0.33", "Hiss 0.26", "Water 0.26"],
+    ["Water 0.50", "Waterfall 0.41", "Steam 0.33"],
+    ["Steam 0.50", "Hiss 0.50", "Water 0.26"],
+    ["Hiss 0.33", "Steam 0.33", "Water 0.15"],
+    ["Steam 0.33", "Hiss 0.33", "Water 0.15"],
+    ["Vehicle 0.41", "Steam 0.15", "Hiss 0.15"],
+    ["Steam 0.26", "Hiss 0.26", "Vehicle 0.26"],
+    ["Vehicle 0.26", "Hiss 0.11", "Water 0.08"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Steam 0.50", "Hiss 0.50", "Water 0.26"],
+    ["Steam 0.59", "Hiss 0.50", "Spray 0.33"],
+    ["Steam 0.50", "Hiss 0.50", "Water 0.20"],
+    ["Steam 0.59", "Hiss 0.50", "Water 0.33"],
+    ["Steam 0.41", "Hiss 0.33", "Water 0.26"],
+    ["White noise 0.11", "Hiss 0.08", "Vehicle 0.08"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.11", "Music 0.06", "Speech 0.02"],
+    ["Spray 0.59", "Liquid 0.50", "Steam 0.15"],
+    ["Hiss 0.20", "Steam 0.20", "Spray 0.15"],
+    ["Hiss 0.26", "Steam 0.26", "Speech 0.20"],
+    ["Hiss 0.15", "Speech 0.08", "Spray 0.08"],
+    ["Speech 0.06", "Silence 0.06", "Inside, small room 0.02"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"]
+  ]
+}

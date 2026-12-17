@@ -14,9 +14,16 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: "http://localhost:5173" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "chromium", testIgnore: /clips/, use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", testIgnore: /clips/, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testIgnore: /clips/, use: { ...devices["Desktop Safari"] } },
+    // Plays each test clip into the ear page through Chrome's fake microphone.
+    {
+      name: "clips",
+      testMatch: /clips\.spec\.ts/,
+      timeout: 90_000,
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
   webServer: {
     command: "pnpm exec vp dev",

@@ -1,0 +1,115 @@
+{
+  "clip": "doorbell",
+  "expected": { "doorbell": 1 },
+  "frames": [
+    { "t": 976, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 1000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 1504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 2000,
+      "scores": {
+        "doorbell": 0.08203125,
+        "smoke_alarm": 0.26171875,
+        "baby_crying": 0,
+        "whistle": 0
+      }
+    },
+    {
+      "t": 2504,
+      "scores": { "doorbell": 0.1484375, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 3000,
+      "scores": { "doorbell": 0.890625, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 3504,
+      "scores": {
+        "doorbell": 0.95703125,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0
+      }
+    },
+    {
+      "t": 4000,
+      "scores": { "doorbell": 0.95703125, "smoke_alarm": 0.0078125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 4504,
+      "scores": {
+        "doorbell": 0.94140625,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0
+      }
+    },
+    {
+      "t": 5000,
+      "scores": {
+        "doorbell": 0.80078125,
+        "smoke_alarm": 0.01171875,
+        "baby_crying": 0,
+        "whistle": 0
+      }
+    },
+    {
+      "t": 5504,
+      "scores": { "doorbell": 0.4140625, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 6000,
+      "scores": {
+        "doorbell": 0.26171875,
+        "smoke_alarm": 0.00390625,
+        "baby_crying": 0,
+        "whistle": 0
+      }
+    },
+    {
+      "t": 6504,
+      "scores": { "doorbell": 0.5, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 7000,
+      "scores": { "doorbell": 0.015625, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    { "t": 7504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 8000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 8504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 9000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 9504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 10000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 10504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 11000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 11504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } }
+  ],
+  "top": [
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.50", "Speech 0.02", "Sound effect 0.02"],
+    ["Telephone bell ringing 0.59", "Telephone 0.50", "Alarm 0.26"],
+    ["Ding 0.33", "Music 0.15", "Doorbell 0.15"],
+    ["Doorbell 0.89", "Ding-dong 0.67", "Ding 0.15"],
+    ["Doorbell 0.96", "Ding-dong 0.85", "Ding 0.20"],
+    ["Doorbell 0.96", "Ding-dong 0.85", "Bell 0.11"],
+    ["Doorbell 0.94", "Ding-dong 0.74", "Percussion 0.06"],
+    ["Doorbell 0.80", "Ding-dong 0.41", "Bell 0.15"],
+    ["Doorbell 0.41", "Tuning fork 0.26", "Ding-dong 0.15"],
+    ["Tuning fork 0.33", "Doorbell 0.26", "Bell 0.15"],
+    ["Doorbell 0.50", "Ding-dong 0.41", "Ding 0.20"],
+    ["Silence 0.20", "Music 0.08", "Ding 0.04"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"]
+  ]
+}

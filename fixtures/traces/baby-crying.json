@@ -1,0 +1,157 @@
+{
+  "clip": "baby-crying",
+  "expected": { "baby_crying": 1 },
+  "frames": [
+    { "t": 976, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 1000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 1504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 2000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.0078125, "whistle": 0 }
+    },
+    {
+      "t": 2504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.00390625, "whistle": 0 }
+    },
+    {
+      "t": 3000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.66796875, "whistle": 0 }
+    },
+    { "t": 3504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.5, "whistle": 0 } },
+    {
+      "t": 4000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.8515625, "whistle": 0 }
+    },
+    {
+      "t": 4504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.66796875, "whistle": 0 }
+    },
+    {
+      "t": 5000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.4140625, "whistle": 0 }
+    },
+    {
+      "t": 5504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.1484375, "whistle": 0 }
+    },
+    { "t": 6000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 6504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 7000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 7504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.015625, "whistle": 0 }
+    },
+    {
+      "t": 8000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.08203125, "whistle": 0 }
+    },
+    {
+      "t": 8504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.33203125, "whistle": 0 }
+    },
+    {
+      "t": 9000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.109375, "whistle": 0 }
+    },
+    {
+      "t": 9504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.19921875, "whistle": 0 }
+    },
+    {
+      "t": 10000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.5859375, "whistle": 0 }
+    },
+    {
+      "t": 10504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.1484375, "whistle": 0 }
+    },
+    {
+      "t": 11000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.00390625, "whistle": 0 }
+    },
+    {
+      "t": 11504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.08203125, "whistle": 0 }
+    },
+    {
+      "t": 12000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.05859375, "whistle": 0 }
+    },
+    {
+      "t": 12504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0.00390625, "whistle": 0 }
+    },
+    {
+      "t": 13000,
+      "scores": {
+        "doorbell": 0,
+        "smoke_alarm": 0.0078125,
+        "baby_crying": 0.01171875,
+        "whistle": 0.0078125
+      }
+    },
+    {
+      "t": 13504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 14000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    { "t": 14504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 16000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 16504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 17000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 17504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 18000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 18504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 19000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 19504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } }
+  ],
+  "top": [
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.15", "Speech 0.08", "Fart 0.02"],
+    ["Speech 0.26", "Inside, small room 0.04", "Silence 0.04"],
+    ["Speech 0.67", "Inside, small room 0.08", "Child speech, kid speaking 0.04"],
+    ["Crying, sobbing 0.67", "Baby cry, infant cry 0.50", "Laughter 0.20"],
+    ["Crying, sobbing 0.50", "Laughter 0.41", "Baby cry, infant cry 0.33"],
+    ["Crying, sobbing 0.85", "Baby cry, infant cry 0.67", "Whimper 0.26"],
+    ["Crying, sobbing 0.67", "Baby cry, infant cry 0.41", "Whimper 0.20"],
+    ["Crying, sobbing 0.41", "Baby cry, infant cry 0.33", "Groan 0.20"],
+    ["Laughter 0.41", "Baby laughter 0.41", "Babbling 0.33"],
+    ["Speech 0.20", "Dog 0.15", "Domestic animals, pets 0.11"],
+    ["Silence 0.74", "Inside, small room 0.08", "Writing 0.02"],
+    ["Silence 0.41", "Animal 0.11", "Inside, small room 0.08"],
+    ["Speech 0.33", "Inside, small room 0.11", "Child speech, kid speaking 0.06"],
+    ["Speech 0.15", "Crying, sobbing 0.08", "Dog 0.08"],
+    ["Crying, sobbing 0.33", "Whimper 0.26", "Wail, moan 0.20"],
+    ["Speech 0.33", "Whimper 0.15", "Crying, sobbing 0.11"],
+    ["Crying, sobbing 0.20", "Speech 0.15", "Baby cry, infant cry 0.11"],
+    ["Crying, sobbing 0.59", "Baby cry, infant cry 0.41", "Babbling 0.33"],
+    ["Crying, sobbing 0.15", "Babbling 0.15", "Domestic animals, pets 0.15"],
+    ["Pig 0.26", "Animal 0.20", "Oink 0.20"],
+    ["Babbling 0.26", "Child speech, kid speaking 0.15", "Speech 0.15"],
+    ["Speech 0.26", "Babbling 0.11", "Laughter 0.08"],
+    ["Silence 0.41", "Writing 0.15", "Inside, small room 0.11"],
+    ["Silence 0.41", "Sneeze 0.20", "Breathing 0.15"],
+    ["Silence 0.33", "Speech 0.06", "Plop 0.01"],
+    ["Silence 0.50", "Plop 0.03", "Speech 0.03"],
+    ["Silence 0.67", "Plop 0.02", "Sound effect 0.02"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"]
+  ]
+}

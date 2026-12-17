@@ -1,0 +1,163 @@
+{
+  "clip": "running-water",
+  "expected": {},
+  "frames": [
+    { "t": 976, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 1000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 1504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 2000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    { "t": 2504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 3000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 3504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 4000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 4504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.04296875 }
+    },
+    {
+      "t": 5000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.01171875 }
+    },
+    {
+      "t": 5504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.04296875 }
+    },
+    { "t": 6000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 6504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 7000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.0078125 }
+    },
+    { "t": 7504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 8000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.01953125 }
+    },
+    {
+      "t": 8504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.03125 }
+    },
+    {
+      "t": 9000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.01171875 }
+    },
+    {
+      "t": 9504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.03125 }
+    },
+    {
+      "t": 10000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.01171875 }
+    },
+    {
+      "t": 10504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 11000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.015625 }
+    },
+    {
+      "t": 11504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.0078125 }
+    },
+    {
+      "t": 12000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 12504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.0078125 }
+    },
+    {
+      "t": 13000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 13504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.00390625 }
+    },
+    {
+      "t": 14000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0.01171875 }
+    },
+    { "t": 14504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 15504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 16000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 16504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.0078125, "baby_crying": 0, "whistle": 0 }
+    },
+    { "t": 17000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 17504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 18000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 18504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 19000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 19504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 20000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 20504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 21000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 21504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } }
+  ],
+  "top": [
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.41", "Speech 0.04", "Sound effect 0.02"],
+    ["Silence 0.26", "Inside, small room 0.11", "Knock 0.06"],
+    ["Inside, small room 0.11", "Silence 0.08", "Mechanisms 0.08"],
+    ["Wood 0.26", "Tools 0.20", "Inside, small room 0.20"],
+    ["Inside, small room 0.20", "Water tap, faucet 0.08", "Liquid 0.08"],
+    ["Inside, small room 0.15", "Water tap, faucet 0.15", "Sink (filling or washing) 0.11"],
+    ["Water tap, faucet 0.33", "Water 0.20", "Sink (filling or washing) 0.20"],
+    ["Water tap, faucet 0.80", "Sink (filling or washing) 0.59", "Water 0.50"],
+    ["Water tap, faucet 0.41", "Water 0.33", "Sink (filling or washing) 0.20"],
+    ["Water tap, faucet 0.85", "Sink (filling or washing) 0.67", "Water 0.50"],
+    ["Water tap, faucet 0.80", "Sink (filling or washing) 0.67", "Water 0.50"],
+    ["Frying (food) 0.50", "Sizzle 0.26", "Water 0.15"],
+    ["Water tap, faucet 0.74", "Sink (filling or washing) 0.50", "Water 0.33"],
+    ["Water tap, faucet 0.67", "Sink (filling or washing) 0.50", "Water 0.33"],
+    ["Frying (food) 0.50", "Water tap, faucet 0.41", "Sizzle 0.33"],
+    ["Water tap, faucet 0.50", "Water 0.33", "Frying (food) 0.33"],
+    ["Frying (food) 0.59", "Water tap, faucet 0.33", "Sizzle 0.33"],
+    ["Frying (food) 0.50", "Water tap, faucet 0.50", "Water 0.41"],
+    ["Frying (food) 0.59", "Water tap, faucet 0.50", "Water 0.26"],
+    ["Frying (food) 0.74", "Sizzle 0.50", "Water tap, faucet 0.15"],
+    ["Water tap, faucet 0.67", "Sink (filling or washing) 0.50", "Frying (food) 0.41"],
+    ["Frying (food) 0.67", "Sizzle 0.41", "Water tap, faucet 0.33"],
+    ["Water tap, faucet 0.26", "Sink (filling or washing) 0.26", "Frying (food) 0.20"],
+    ["Frying (food) 0.20", "Sizzle 0.15", "Bicycle 0.15"],
+    ["Frying (food) 0.80", "Sizzle 0.74", "Stir 0.20"],
+    ["Water tap, faucet 0.20", "Liquid 0.20", "Boiling 0.20"],
+    ["Inside, small room 0.15", "Stir 0.15", "Frying (food) 0.11"],
+    ["Inside, small room 0.20", "Tick-tock 0.11", "Mechanisms 0.11"],
+    ["Inside, small room 0.15", "Coin (dropping) 0.15", "Gears 0.08"],
+    ["Inside, small room 0.15", "Coin (dropping) 0.11", "Gears 0.06"],
+    ["Music 0.06", "Inside, small room 0.06", "Silence 0.06"],
+    ["Silence 0.26", "Speech 0.03", "Door 0.02"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"]
+  ]
+}

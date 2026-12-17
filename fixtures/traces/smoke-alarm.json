@@ -1,0 +1,222 @@
+{
+  "clip": "smoke-alarm",
+  "expected": { "smoke_alarm": 1 },
+  "frames": [
+    { "t": 976, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 1000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    {
+      "t": 1504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.66796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 2000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.94140625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 2504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.890625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 3000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.98046875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 3504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.94140625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 4000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.96875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 4504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.91796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 5000,
+      "scores": {
+        "doorbell": 0.00390625,
+        "smoke_alarm": 0.5,
+        "baby_crying": 0,
+        "whistle": 0.015625
+      }
+    },
+    {
+      "t": 5504,
+      "scores": {
+        "doorbell": 0.00390625,
+        "smoke_alarm": 0.73828125,
+        "baby_crying": 0,
+        "whistle": 0
+      }
+    },
+    {
+      "t": 6000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.91796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 6504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.94140625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 7000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.95703125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 7504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.91796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 8000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.95703125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 8504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.890625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 9000,
+      "scores": {
+        "doorbell": 0.00390625,
+        "smoke_alarm": 0.4140625,
+        "baby_crying": 0,
+        "whistle": 0.00390625
+      }
+    },
+    {
+      "t": 9504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.8515625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 10000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.94140625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 10504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.91796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 11000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.98046875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 11504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.91796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 12000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.96875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 12504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.91796875, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 13000,
+      "scores": {
+        "doorbell": 0.00390625,
+        "smoke_alarm": 0.5,
+        "baby_crying": 0,
+        "whistle": 0.015625
+      }
+    },
+    {
+      "t": 13504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.73828125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 14000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.94140625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 14504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.95703125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 15000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.95703125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 15504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.890625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 16000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.95703125, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 16504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.890625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 17000,
+      "scores": { "doorbell": 0.00390625, "smoke_alarm": 0.5, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 17504,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    {
+      "t": 18000,
+      "scores": { "doorbell": 0, "smoke_alarm": 0.00390625, "baby_crying": 0, "whistle": 0 }
+    },
+    { "t": 18504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 19000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 19504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 20000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 20504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 21000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 21504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 22000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 22504, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } },
+    { "t": 23000, "scores": { "doorbell": 0, "smoke_alarm": 0, "baby_crying": 0, "whistle": 0 } }
+  ],
+  "top": [
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Smoke detector, smoke alarm 0.67", "Beep, bleep 0.50", "Alarm 0.50"],
+    ["Smoke detector, smoke alarm 0.94", "Alarm 0.89", "Beep, bleep 0.41"],
+    ["Smoke detector, smoke alarm 0.89", "Alarm 0.89", "Beep, bleep 0.59"],
+    ["Alarm 0.98", "Smoke detector, smoke alarm 0.96", "Fire alarm 0.08"],
+    ["Smoke detector, smoke alarm 0.94", "Alarm 0.92", "Beep, bleep 0.41"],
+    ["Alarm 0.97", "Smoke detector, smoke alarm 0.94", "Fire alarm 0.11"],
+    ["Smoke detector, smoke alarm 0.92", "Alarm 0.85", "Beep, bleep 0.59"],
+    ["Smoke detector, smoke alarm 0.50", "Beep, bleep 0.41", "Alarm 0.26"],
+    ["Smoke detector, smoke alarm 0.74", "Beep, bleep 0.59", "Alarm 0.59"],
+    ["Smoke detector, smoke alarm 0.92", "Alarm 0.89", "Beep, bleep 0.59"],
+    ["Smoke detector, smoke alarm 0.94", "Alarm 0.94", "Beep, bleep 0.26"],
+    ["Smoke detector, smoke alarm 0.96", "Alarm 0.96", "Beep, bleep 0.26"],
+    ["Smoke detector, smoke alarm 0.92", "Alarm 0.92", "Beep, bleep 0.41"],
+    ["Smoke detector, smoke alarm 0.96", "Alarm 0.96", "Beep, bleep 0.20"],
+    ["Smoke detector, smoke alarm 0.89", "Alarm 0.85", "Beep, bleep 0.67"],
+    ["Beep, bleep 0.41", "Smoke detector, smoke alarm 0.41", "Silence 0.20"],
+    ["Smoke detector, smoke alarm 0.85", "Alarm 0.80", "Beep, bleep 0.50"],
+    ["Smoke detector, smoke alarm 0.94", "Alarm 0.94", "Fire alarm 0.67"],
+    ["Smoke detector, smoke alarm 0.92", "Alarm 0.89", "Beep, bleep 0.50"],
+    ["Alarm 0.98", "Smoke detector, smoke alarm 0.97", "Fire alarm 0.20"],
+    ["Smoke detector, smoke alarm 0.92", "Alarm 0.92", "Beep, bleep 0.41"],
+    ["Smoke detector, smoke alarm 0.97", "Alarm 0.97", "Fire alarm 0.20"],
+    ["Smoke detector, smoke alarm 0.92", "Alarm 0.89", "Beep, bleep 0.59"],
+    ["Smoke detector, smoke alarm 0.50", "Beep, bleep 0.41", "Alarm 0.26"],
+    ["Smoke detector, smoke alarm 0.74", "Beep, bleep 0.67", "Alarm 0.59"],
+    ["Smoke detector, smoke alarm 0.94", "Alarm 0.89", "Beep, bleep 0.50"],
+    ["Alarm 0.96", "Smoke detector, smoke alarm 0.94", "Beep, bleep 0.20"],
+    ["Smoke detector, smoke alarm 0.96", "Alarm 0.94", "Beep, bleep 0.20"],
+    ["Smoke detector, smoke alarm 0.89", "Alarm 0.89", "Beep, bleep 0.59"],
+    ["Smoke detector, smoke alarm 0.96", "Alarm 0.94", "Beep, bleep 0.15"],
+    ["Smoke detector, smoke alarm 0.89", "Alarm 0.85", "Beep, bleep 0.59"],
+    ["Smoke detector, smoke alarm 0.50", "Beep, bleep 0.41", "Silence 0.20"],
+    ["Silence 0.41", "Speech 0.03", "Inside, small room 0.02"],
+    ["Silence 0.50", "Speech 0.02", "Sound effect 0.01"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"],
+    ["Silence 0.80", "Sound effect 0.01", "Music 0.00"]
+  ]
+}
