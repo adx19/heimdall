@@ -2,8 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Placeholder settings so the app starts without a deployed backend.
 const testEnv = {
-  VITE_REGION: "us-east-2",
-  VITE_USER_POOL_ID: "us-east-2_Example00",
+  VITE_REGION: "ap-southeast-2",
+  VITE_USER_POOL_ID: "ap-southeast-2_Example00",
   VITE_USER_POOL_CLIENT_ID: "exampleclientid000000000000",
   VITE_API_URL: "http://localhost:5173/api-not-deployed",
 };
