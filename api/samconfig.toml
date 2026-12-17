@@ -1,0 +1,11 @@
+# Region and credentials come from the AWS profile in AWS_PROFILE, never from this file.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "heimdall"
+
+[default.deploy.parameters]
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+fail_on_empty_changeset = false
