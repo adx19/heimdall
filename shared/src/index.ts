@@ -1,1 +1,3 @@
 export * from "./home.ts";
+export * from "./sounds.ts";
+export * from "./detection.ts";
