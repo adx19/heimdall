@@ -1,0 +1,50 @@
+packages:
+  - web
+  - api
+  - shared
+
+catalogMode: strict
+savePrefix: ""
+shellEmulator: true
+
+catalog:
+  "@aws-sdk/client-dynamodb": 3.1192.0
+  "@aws-sdk/lib-dynamodb": 3.1192.0
+  "@playwright/test": 1.66.0
+  "@types/aws-lambda": 8.10.165
+  "@types/node": 26.6.12
+  "@types/react": 19.3.4
+  "@types/react-dom": 19.3.0
+  "@vitejs/plugin-react": 6.3.1
+  aws-amplify: 6.22.3
+  esbuild: 0.28.2
+  fflate: 0.8.4
+  react: 19.3.1
+  react-dom: 19.3.1
+  typescript: 7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite-plus: 1.11.0
+  zod: 4.6.7
+
+overrides:
+  vite@*: "catalog:"
+minimumReleaseAgeExclude:
+  - "@aws-sdk/client-dynamodb@3.1192.0"
+  - "@aws-sdk/core@3.982.1"
+  - "@aws-sdk/credential-provider-env@3.972.90"
+  - "@aws-sdk/credential-provider-http@3.973.1"
+  - "@aws-sdk/credential-provider-ini@3.974.1"
+  - "@aws-sdk/credential-provider-login@3.973.1"
+  - "@aws-sdk/credential-provider-node@3.973.1"
+  - "@aws-sdk/credential-provider-process@3.972.90"
+  - "@aws-sdk/credential-provider-sso@3.974.1"
+  - "@aws-sdk/credential-provider-web-identity@3.973.1"
+  - "@aws-sdk/dynamodb-codec@3.973.66"
+  - "@aws-sdk/lib-dynamodb@3.1192.0"
+  - "@aws-sdk/middleware-endpoint-discovery@3.972.42"
+  - "@aws-sdk/nested-clients@3.998.9"
+  - "@aws-sdk/token-providers@3.1192.0"
+  - "@aws-sdk/util-dynamodb@3.996.11"
+
+allowBuilds:
+  esbuild: true

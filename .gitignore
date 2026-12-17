@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+.aws-sam
+*.zip
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Test output
+coverage
+test-results
+playwright-report
+blob-report
+
+# Logs
+*.log
+
+# Editors and local tooling
+.claude/
+.vscode/
+.idea
+.DS_Store

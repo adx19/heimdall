@@ -1,0 +1,25 @@
+{
+  "name": "heimdall",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "vp check && vp run -r test && pnpm --filter web run e2e",
+    "fix": "vp check --fix",
+    "dev": "pnpm --filter web run dev",
+    "browsers": "pnpm --filter web run browsers",
+    "deploy:api": "pnpm --filter api run deploy",
+    "deploy:web": "node scripts/deploy-web.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "fflate": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "zod": "catalog:"
+  },
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}
