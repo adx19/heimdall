@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@heimdall/shared": "workspace:*",
+    "@mediapipe/tasks-audio": "catalog:",
     "aws-amplify": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
