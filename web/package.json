@@ -1,0 +1,30 @@
+{
+  "name": "@heimdall/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
+    "browsers": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium firefox webkit"
+  },
+  "dependencies": {
+    "@heimdall/shared": "workspace:*",
+    "aws-amplify": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,45 @@
+/* Plain functional styles. The visual design comes later. */
+:root {
+  --font-body: system-ui, sans-serif;
+  --color-text: #1b1b1b;
+  --color-background: #ffffff;
+  --color-error: #b00020;
+  --space: 1rem;
+  --width-content: 28rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text: #f0f0f0;
+    --color-background: #121212;
+    --color-error: #ff8a8a;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+main {
+  max-width: var(--width-content);
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+form {
+  display: grid;
+  gap: var(--space);
+}
+
+label {
+  display: grid;
+  gap: calc(var(--space) / 4);
+}
+
+.error {
+  color: var(--color-error);
+}
