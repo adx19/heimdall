@@ -10,7 +10,7 @@ export const YAMNET_CLASSES: Record<HeimdallSound, readonly string[]> = {
   doorbell: ["Doorbell", "Ding-dong"],
   smoke_alarm: ["Smoke detector, smoke alarm", "Fire alarm", "Alarm"],
   baby_crying: ["Baby cry, infant cry", "Crying, sobbing"],
-  whistle: ["Whistle", "Steam whistle"],
+  whistle: ["Whistle", "Steam whistle", "Steam", "Hiss"],
 };
 
 const soundOfClass = new Map(

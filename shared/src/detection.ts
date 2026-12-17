@@ -27,7 +27,7 @@ export const DETECTION = {
     doorbell: { on: 0.3, minOnMs: 0, off: 0.1, minGapMs: 1500, cooldownMs: 10_000 },
     smoke_alarm: { on: 0.3, minOnMs: 1000, off: 0.1, minGapMs: 3000, cooldownMs: 30_000 },
     baby_crying: { on: 0.3, minOnMs: 1000, off: 0.1, minGapMs: 3000, cooldownMs: 30_000 },
-    whistle: { on: 0.3, minOnMs: 500, off: 0.1, minGapMs: 2000, cooldownMs: 0 },
+    whistle: { on: 0.12, minOnMs: 1000, off: 0.05, minGapMs: 2000, cooldownMs: 0 },
   } satisfies Record<HeimdallSound, DetectorConfig>,
   whistle: {
     /** A cooking session restarts after this long with no whistle. */
@@ -42,6 +42,11 @@ type DetectorState =
 
 type Change = { state: DetectorState; started?: number; ended?: number };
 
+/** Time covered by the frames from `from` to `t`, counted in whole frames so timing jitter cannot flip a decision. */
+function covered(from: number, t: number): number {
+  return (Math.round((t - from) / DETECTION.frameMs) + 1) * DETECTION.frameMs;
+}
+
 /** Advances one sound's detector by one frame (hysteresis with minimum on time and gap). */
 export function stepDetector(
   state: DetectorState,
@@ -54,7 +59,7 @@ export function stepDetector(
     case "rising": {
       if (score < c.on) return { state: { phase: "idle", lastStart: state.lastStart } };
       const since = state.phase === "rising" ? state.since : t;
-      if (t - since < c.minOnMs)
+      if (covered(since, t) < c.minOnMs)
         return { state: { phase: "rising", since, lastStart: state.lastStart } };
       const inCooldown = state.lastStart !== null && since - state.lastStart < c.cooldownMs;
       return {
@@ -69,8 +74,7 @@ export function stepDetector(
     case "active": {
       if (score >= c.off) return { state: { ...state, belowSince: null } };
       const belowSince = state.belowSince ?? t;
-      if (t - belowSince + DETECTION.frameMs <= c.minGapMs)
-        return { state: { ...state, belowSince } };
+      if (covered(belowSince, t) <= c.minGapMs) return { state: { ...state, belowSince } };
       return { state: { phase: "idle", lastStart: state.lastStart }, ended: belowSince };
     }
   }
