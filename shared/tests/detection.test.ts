@@ -131,7 +131,12 @@ describe("whistle counter", () => {
     const mixer = (ms: number): Frame[] =>
       Array.from({ length: ms / HOP }, () => ({
         t: 0,
-        scores: { doorbell: 0.02, smoke_alarm: 0.05, baby_crying: 0.03, whistle: 0.12 },
+        scores: {
+          doorbell: 0.02,
+          smoke_alarm: 0.05,
+          baby_crying: 0.03,
+          whistle: DETECTION.sounds.whistle.on / 2,
+        },
       }));
     const parts = [
       ...frames("whistle", [
