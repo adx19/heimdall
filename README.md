@@ -17,7 +17,7 @@ vp install          # install dependencies
 pnpm run browsers   # download the test browsers into node_modules (once)
 ```
 
-The web app needs a deployed backend. After deploying (below), create `web/.env.local` with the stack's outputs (see `web/.env.example`), then:
+Sign-in and homes need a deployed backend: after deploying (below), create `web/.env.local` with the stack's outputs (see `web/.env.example`). Without it, those screens say they are not configured yet, and the ear page still works. Then:
 
 ```sh
 pnpm run dev        # http://localhost:5173
