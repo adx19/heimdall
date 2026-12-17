@@ -6,7 +6,7 @@
   "scripts": {
     "test": "vp test run",
     "build": "node scripts/build.ts",
-    "deploy": "pnpm run build && sam deploy"
+    "deploy": "pnpm run build && SAM_CLI_TELEMETRY=0 sam deploy"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "catalog:",
