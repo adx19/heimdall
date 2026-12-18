@@ -1,11 +1,12 @@
 import type { Alert } from "@heimdall/shared";
-import type { Connection, HubStore } from "./hub-store.ts";
+import type { Connection, HubStore, StoredSubscription } from "./hub-store.ts";
 
 /** HubStore kept in memory: for tests and the local hub. */
 export function memoryHubStore(): HubStore {
   const connections = new Map<string, Connection>();
   const claims = new Map<string, number>();
   const alerts = new Map<string, Alert[]>();
+  const subscriptions = new Map<string, StoredSubscription>();
   const alertsIn = (homeId: string) => alerts.get(homeId) ?? [];
 
   return {
@@ -46,6 +47,21 @@ export function memoryHubStore(): HubStore {
         .slice(-limit)
         .reverse()
         .map((a) => structuredClone(a));
+    },
+    async putSubscription(subscription) {
+      subscriptions.set(subscription.endpoint, structuredClone(subscription));
+    },
+    async getSubscription(endpoint) {
+      const found = subscriptions.get(endpoint);
+      return found && structuredClone(found);
+    },
+    async deleteSubscription(endpoint) {
+      subscriptions.delete(endpoint);
+    },
+    async subscriptionsIn(homeId) {
+      return [...subscriptions.values()]
+        .filter((s) => s.homeId === homeId)
+        .map((s) => structuredClone(s));
     },
   };
 }

@@ -1,6 +1,15 @@
-import { ClientMessage, Role, type Alert, type ServerMessage } from "@heimdall/shared";
-import type { HomeStore } from "./store.ts";
+import {
+  ClientMessage,
+  Role,
+  alertTitle,
+  vibrationFor,
+  type Ack,
+  type Alert,
+  type ServerMessage,
+} from "@heimdall/shared";
 import type { Connection, HubStore } from "./hub-store.ts";
+import type { Notifier } from "./notifier.ts";
+import type { HomeStore } from "./store.ts";
 
 /** Two ears reporting the same sound in a home within this time give one alert. */
 export const SAME_SOUND_WINDOW_MS = 15_000;
@@ -14,8 +23,9 @@ const RECEIVES: Role[] = ["receiver", "both"];
 const HEARS: Role[] = ["ear", "both"];
 
 /**
- * Routes ears' events to every receiver in the same home, and acknowledgements to everyone in it.
- * Knows nothing about how it is hosted: the caller passes in storage and a way to send.
+ * Routes ears' events to every receiver in the same home (live, and as a push), and
+ * acknowledgements to everyone in it. Knows nothing about how it is hosted: the caller passes in
+ * storage, a way to send, and optionally a notifier for push.
  */
 export function makeHub(deps: {
   homes: HomeStore;
@@ -23,8 +33,9 @@ export function makeHub(deps: {
   send: Send;
   now: () => Date;
   newId: () => string;
+  push?: { notifier: Notifier; ackUrl: string };
 }) {
-  const { homes, store, send, now, newId } = deps;
+  const { homes, store, send, now, newId, push } = deps;
 
   async function sendTo(connections: Connection[], message: ServerMessage) {
     await Promise.all(
@@ -43,6 +54,46 @@ export function makeHub(deps: {
     return (await store.connectionsIn(homeId)).filter((c) => c.role && roles.includes(c.role));
   }
 
+  async function pushAlert(homeId: string, alert: Alert) {
+    if (!push) return;
+    const payload = {
+      title: alertTitle(alert.heard, alert.room),
+      alertId: alert.alertId,
+      at: alert.at,
+      vibrate: [...vibrationFor(alert.heard)],
+      ackUrl: push.ackUrl,
+    };
+    await Promise.all(
+      (await store.subscriptionsIn(homeId)).map(async (subscription) => {
+        const result = await push.notifier.send(
+          { endpoint: subscription.endpoint, keys: subscription.keys },
+          payload,
+        );
+        if (result === "expired") await store.deleteSubscription(subscription.endpoint);
+      }),
+    );
+  }
+
+  /** Records the first acknowledgement of an alert and tells everyone in the home. */
+  async function acknowledge(
+    homeId: string,
+    alertId: string,
+    by: string,
+  ): Promise<
+    { result: "acked"; ack: Ack } | { result: "already"; ack: Ack } | { result: "missing" }
+  > {
+    const alert = await store.getAlert(homeId, alertId);
+    if (!alert) return { result: "missing" };
+    if (alert.ack) return { result: "already", ack: alert.ack };
+    const ack = { by, at: now().toISOString() };
+    if (!(await store.setAck(homeId, alertId, ack))) {
+      const current = await store.getAlert(homeId, alertId);
+      return current?.ack ? { result: "already", ack: current.ack } : { result: "missing" };
+    }
+    await sendTo(await joinedIn(homeId, Role.options), { type: "acked", alertId, ack });
+    return { result: "acked", ack };
+  }
+
   return {
     async connect(
       connectionId: string,
@@ -58,6 +109,14 @@ export function makeHub(deps: {
       await store.deleteConnection(connectionId);
     },
 
+    /** "Got it" on a notification: the subscription's endpoint identifies the device and home. */
+    async ackFromPush(endpoint: string, alertId: string): Promise<boolean> {
+      const subscription = await store.getSubscription(endpoint);
+      if (!subscription) return false;
+      const done = await acknowledge(subscription.homeId, alertId, subscription.device);
+      return done.result !== "missing";
+    },
+
     async receive(connectionId: string, raw: string) {
       const connection = await store.getConnection(connectionId);
       if (!connection) return;
@@ -71,7 +130,7 @@ export function makeHub(deps: {
       if (!parsed.success)
         return reply(connectionId, { type: "error", error: "That message was not understood." });
       const message = parsed.data;
-      const { homeId } = connection;
+      const { homeId, role, device } = connection;
 
       switch (message.type) {
         case "join": {
@@ -86,14 +145,14 @@ export function makeHub(deps: {
         }
 
         case "event": {
-          if (!connection.role || !connection.device || !HEARS.includes(connection.role))
+          if (!role || !device || !HEARS.includes(role))
             return reply(connectionId, { type: "error", error: "Join as an ear first." });
           const at = now();
           const { heard } = message;
           if (heard.kind === "whistle") {
             return sendTo(await joinedIn(homeId, RECEIVES), {
               type: "whistle",
-              room: connection.device,
+              room: device,
               n: heard.n,
               target: heard.target,
               at: at.toISOString(),
@@ -111,38 +170,30 @@ export function makeHub(deps: {
           const alert: Alert = {
             alertId: newId(),
             heard,
-            room: connection.device,
+            room: device,
             at: at.toISOString(),
             ack: null,
           };
           await store.putAlert(homeId, alert);
-          return sendTo(await joinedIn(homeId, RECEIVES), { type: "alert", alert });
+          await sendTo(await joinedIn(homeId, RECEIVES), { type: "alert", alert });
+          return pushAlert(homeId, alert);
         }
 
         case "ack": {
-          if (!connection.device)
-            return reply(connectionId, { type: "error", error: "Join first." });
-          const alert = await store.getAlert(homeId, message.alertId);
-          if (!alert)
+          if (!device) return reply(connectionId, { type: "error", error: "Join first." });
+          const done = await acknowledge(homeId, message.alertId, device);
+          if (done.result === "missing")
             return reply(connectionId, { type: "error", error: "That alert was not found." });
-          if (alert.ack)
-            return reply(connectionId, { type: "acked", alertId: alert.alertId, ack: alert.ack });
-          const ack = { by: connection.device, at: now().toISOString() };
-          if (!(await store.setAck(homeId, alert.alertId, ack))) {
-            const current = await store.getAlert(homeId, alert.alertId);
-            if (current?.ack)
-              await reply(connectionId, {
-                type: "acked",
-                alertId: alert.alertId,
-                ack: current.ack,
-              });
-            return;
-          }
-          return sendTo(await joinedIn(homeId, Role.options), {
-            type: "acked",
-            alertId: alert.alertId,
-            ack,
-          });
+          if (done.result === "already")
+            return reply(connectionId, { type: "acked", alertId: message.alertId, ack: done.ack });
+          return;
+        }
+
+        case "subscribe": {
+          if (!role || !device || !RECEIVES.includes(role))
+            return reply(connectionId, { type: "error", error: "Join as a receiver first." });
+          await store.putSubscription({ ...message.subscription, homeId, device });
+          return reply(connectionId, { type: "subscribed" });
         }
       }
     },

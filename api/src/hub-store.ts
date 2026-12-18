@@ -1,4 +1,4 @@
-import type { Ack, Alert, Role } from "@heimdall/shared";
+import type { Ack, Alert, PushSubscriptionData, Role } from "@heimdall/shared";
 
 /** A device's live connection. Role and device name are set when it joins. */
 export type Connection = {
@@ -7,6 +7,9 @@ export type Connection = {
   role: Role | null;
   device: string | null;
 };
+
+/** A receiver's push subscription. It outlives the connection, so alerts reach a closed page. */
+export type StoredSubscription = PushSubscriptionData & { homeId: string; device: string };
 
 /** Storage the hub needs, whatever runs it (DynamoDB when deployed, memory in tests and locally). */
 export interface HubStore {
@@ -22,4 +25,9 @@ export interface HubStore {
   setAck(homeId: string, alertId: string, ack: Ack): Promise<boolean>;
   /** The home's latest alerts, newest first. */
   recentAlerts(homeId: string, limit: number): Promise<Alert[]>;
+  /** Saves a subscription by its endpoint, replacing any earlier one for the same endpoint. */
+  putSubscription(subscription: StoredSubscription): Promise<void>;
+  getSubscription(endpoint: string): Promise<StoredSubscription | undefined>;
+  deleteSubscription(endpoint: string): Promise<void>;
+  subscriptionsIn(homeId: string): Promise<StoredSubscription[]>;
 }
