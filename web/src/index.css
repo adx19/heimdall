@@ -57,6 +57,8 @@
   --on-baby: #ffffff;
   --cooker: #f97316;
   --on-cooker: #0b0d12;
+  /* What an alert's colour pulses towards, in both themes. */
+  --flash: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -548,21 +550,31 @@ button.big {
   border-radius: var(--radius-l);
 }
 
-/* The flash: the screen pulses between the page and the sound's colour, three slow pulses
-   (well under three a second), then stays in the colour. One gentle pulse with reduced motion. */
+/* While an alert is up it is the only thing on the page: no header, nothing to scroll. */
+html:has(.takeover) {
+  overflow: hidden;
+}
+
+body:has(.takeover) .app-header {
+  display: none;
+}
+
+/* The flash: the sound's colour pulses towards white, the same in both themes, three slow
+   pulses (well under three a second), then stays in the colour. One gentle pulse with reduced
+   motion. */
 .takeover-flash {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--bg);
+  background: var(--flash);
   opacity: 0;
   animation: flash 0.8s ease-in-out 3;
 }
 
 @keyframes flash {
   50% {
-    opacity: 1;
+    opacity: 0.55;
   }
 }
 
@@ -616,6 +628,35 @@ details summary {
   min-height: 2.75rem;
   display: flex;
   align-items: center;
+}
+
+details summary {
+  gap: var(--space-2);
+  list-style: none;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A visible open or closed mark, since a flex summary hides the browser's triangle. */
+details summary::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: var(--border) solid currentColor;
+  border-radius: var(--radius);
+  font-weight: var(--weight-heavy);
+}
+
+details[open] summary::before {
+  content: "−";
+}
+
+details h3 {
+  margin: var(--space-3) 0;
 }
 
 .scores {

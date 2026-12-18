@@ -16,10 +16,9 @@ test("an ear's doorbell alerts every receiver, and an acknowledgement reaches bo
 
   const { browser, errors } = await startEar(baseURL, "doorbell", "Hall");
   try {
-    await expect(alertItem(phone, "Doorbell")).toContainText("Hall", { timeout: 30_000 });
-    await expect(alertItem(partner, "Doorbell")).toContainText("Hall");
-
-    await expect(takeover(phone)).toContainText("Doorbell");
+    await expect(takeover(phone)).toContainText("Doorbell", { timeout: 30_000 });
+    await expect(takeover(phone)).toContainText("Hall");
+    await expect(takeover(partner)).toContainText("Doorbell");
     await expect(takeover(partner)).toContainText("Hall");
     await gotIt(phone).click();
     await expect(takeover(partner)).toHaveCount(0);
@@ -35,7 +34,8 @@ test("an ear's doorbell alerts every receiver, and an acknowledgement reaches bo
 test("single-device mode: the ear alerts on its own screen", async ({ baseURL }) => {
   const { browser, ear, errors } = await startEar(baseURL, "baby-crying", "Nursery", true);
   try {
-    await expect(alertItem(ear, "Baby crying")).toContainText("Nursery", { timeout: 30_000 });
+    await expect(takeover(ear)).toContainText("Baby crying", { timeout: 30_000 });
+    await expect(takeover(ear)).toContainText("Nursery");
     await gotIt(ear).click();
     await expect(alertItem(ear, "Baby crying")).toContainText("Acknowledged by Nursery");
     expect(errors).toEqual([]);
@@ -51,8 +51,12 @@ test("a receiver follows the whistle count and is alerted when the cooker is don
   await startReceiver(page, "My phone");
   const { browser, errors } = await startEar(baseURL, "cooker-whistles", "Kitchen");
   try {
-    await expect(page.getByText("Kitchen: whistle 3 of 3")).toBeVisible({ timeout: 60_000 });
-    await expect(alertItem(page, "Cooker done: 3 whistles")).toContainText("Kitchen");
+    // The third whistle and "cooker done" come together, and the alert then covers the page.
+    await expect(page.getByText("Kitchen: whistle 2 of 3")).toBeVisible({ timeout: 60_000 });
+    await expect(takeover(page)).toContainText("Cooker done: 3 whistles", { timeout: 30_000 });
+    await expect(takeover(page)).toContainText("Kitchen");
+    await gotIt(page).click();
+    await expect(alertItem(page, "Cooker done: 3 whistles")).toContainText("Acknowledged");
     expect(errors).toEqual([]);
   } finally {
     await browser.close();

@@ -27,9 +27,11 @@ export function ReceiverPage({ view }: { view: "receiver" | "setup" }) {
     );
   }
 
+  // An alert covers everything until someone acknowledges it: nothing else is rendered.
+  if (hub.incoming) return <Takeover hub={hub} />;
+
   return (
     <>
-      <Takeover hub={hub} />
       {view === "setup" ? (
         <SetupPhone hub={hub} receiving={settings.on} />
       ) : (

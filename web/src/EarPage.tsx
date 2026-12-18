@@ -101,9 +101,11 @@ export function EarPage() {
   const changeTarget = (by: number) =>
     setTarget((t) => Math.max(TARGET_MIN, Math.min(TARGET_MAX, t + by)));
 
+  // Single-device mode: an alert covers everything until acknowledged. The ear keeps listening.
+  if (alertHere && hub.incoming) return <Takeover hub={hub} />;
+
   return (
     <section className="page">
-      {alertHere && <Takeover hub={hub} />}
       <h2>Ear</h2>
       <p className="lede">
         Leave this device in a room, plugged in, with this page open. Sounds are recognised here;
@@ -237,7 +239,8 @@ export function EarPage() {
       {alertHere && !idle && <History hub={hub} />}
 
       <details>
-        <summary>What the model hears</summary>
+        <summary>Details</summary>
+        <h3>What the model hears</h3>
         <ul className="scores">
           {HEIMDALL_SOUNDS.map((sound) => (
             <li key={sound}>

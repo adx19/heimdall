@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { alertItem, fakePushService, startEar, startReceiver } from "./devices.ts";
+import { alertItem, fakePushService, startEar, startReceiver, takeover } from "./devices.ts";
 
 // Push alerts through the local hub. The hub records pushes instead of sending them
 // (PUSH_SENDER=fake), and the browser's push service is faked, since test browsers have none.
@@ -50,7 +50,8 @@ test("a receiver turns on alerts, gets one push for the smoke alarm, and Got it 
 
   const { browser, errors } = await startEar(baseURL, "smoke-alarm", "Kitchen");
   try {
-    await expect(alertItem(page, "Smoke alarm")).toContainText("Kitchen", { timeout: 30_000 });
+    await expect(takeover(page)).toContainText("Smoke alarm", { timeout: 30_000 });
+    await expect(takeover(page)).toContainText("Kitchen");
     const pushes = (
       (await (await request.get(`${HUB}/pushes`)).json()) as {
         endpoint: string;

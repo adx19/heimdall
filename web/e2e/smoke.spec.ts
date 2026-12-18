@@ -29,6 +29,12 @@ test("the ear page loads without console errors", async ({ page }) => {
   await page.goto("/#/ear");
   await expect(page.getByRole("heading", { name: "Ear", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+
+  // What the model hears sits behind a collapsed Details toggle.
+  const scores = page.getByRole("heading", { name: "What the model hears" });
+  await expect(scores).toBeHidden();
+  await page.getByText("Details", { exact: true }).click();
+  await expect(scores).toBeVisible();
   expect(errors).toEqual([]);
 });
 

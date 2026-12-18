@@ -39,17 +39,17 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: /clips|no-aws|hub|push|repeat|demo|screenshots/,
+      testIgnore: /clips|no-aws|hub|push|repeat|takeover|demo|screenshots/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "firefox",
-      testIgnore: /clips|no-aws|hub|push|repeat|demo|screenshots/,
+      testIgnore: /clips|no-aws|hub|push|repeat|takeover|demo|screenshots/,
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit",
-      testIgnore: /clips|no-aws|hub|push|repeat|demo|screenshots/,
+      testIgnore: /clips|no-aws|hub|push|repeat|takeover|demo|screenshots/,
       use: { ...devices["Desktop Safari"] },
     },
     // The ear needs no AWS: these run against a server with the AWS settings left empty.
@@ -69,8 +69,10 @@ export default defineConfig({
     // An ear's events reaching receivers through the local hub.
     {
       name: "hub",
-      testMatch: /(hub|push|repeat)\.spec\.ts/,
+      testMatch: /(hub|push|repeat|takeover)\.spec\.ts/,
       timeout: 120_000,
+      // One home on the local hub: an alert covers every receiver in it, so one test at a time.
+      workers: 1,
       use: { ...devices["Desktop Chrome"], baseURL: HUB_URL },
     },
   ],

@@ -16,9 +16,14 @@ const HUB = "http://localhost:5191";
 const HUB_WS = "ws://localhost:5191";
 
 type Push = { endpoint: string; payload: { title: string; alertId: string } };
-const pushesTo = async (request: import("@playwright/test").APIRequestContext, endpoint: string) =>
+/** Pushes to this endpoint whose title names `about` (the home may hold other tests' alerts). */
+const pushesTo = async (
+  request: import("@playwright/test").APIRequestContext,
+  endpoint: string,
+  about: string,
+) =>
   ((await (await request.get(`${HUB}/pushes`)).json()) as Push[]).filter(
-    (p) => p.endpoint === endpoint,
+    (p) => p.endpoint === endpoint && p.payload.title.includes(about),
   );
 
 test.use({ permissions: ["notifications"] });
@@ -38,8 +43,8 @@ test("an alert nobody acknowledges is pushed again, then marked missed, and can 
     await expect(takeover(page)).toContainText("Cooker done: 2 whistles");
     await expect(takeover(page)).toContainText("Repeat kitchen");
 
-    await expect(alertItem(page, "Repeat kitchen")).toContainText("Missed", { timeout: 10_000 });
-    const pushes = await pushesTo(request, endpoint);
+    await expect(takeover(page)).toContainText("Missed.", { timeout: 10_000 });
+    const pushes = await pushesTo(request, endpoint, "Repeat kitchen");
     expect(pushes.length).toBeGreaterThanOrEqual(3); // at 0, 1.5 and 3 s
     expect(new Set(pushes.map((p) => p.payload.alertId)).size).toBe(1);
     // It arrived while this page was open, so it stays on screen, marked missed.
@@ -48,9 +53,9 @@ test("an alert nobody acknowledges is pushed again, then marked missed, and can 
     await gotIt(page).click();
     await expect(takeover(page)).toHaveCount(0);
     await expect(alertItem(page, "Repeat kitchen")).toContainText("Acknowledged by Repeat phone");
-    const after = (await pushesTo(request, endpoint)).length;
+    const after = (await pushesTo(request, endpoint, "Repeat kitchen")).length;
     await page.waitForTimeout(2_000); // longer than one repeat
-    expect((await pushesTo(request, endpoint)).length).toBe(after);
+    expect((await pushesTo(request, endpoint, "Repeat kitchen")).length).toBe(after);
   } finally {
     close();
   }
@@ -81,7 +86,7 @@ test("the setup screen lists the steps, and a test alert reaches this device onl
   await page.getByRole("button", { name: "Send a test alert" }).click();
   await expect(takeover(page)).toContainText("Test alert");
   await expect(takeover(page)).toContainText("Sent to this device as a notification too.");
-  const pushes = await pushesTo(request, endpoint);
+  const pushes = await pushesTo(request, endpoint, "Test alert");
   expect(pushes.map((p) => p.payload.title)).toEqual(["Test alert: Setup phone"]);
   await gotIt(page).click();
   await expect(takeover(page)).toHaveCount(0);
