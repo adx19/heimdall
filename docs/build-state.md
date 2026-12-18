@@ -7,7 +7,7 @@ Build blocks B1 to B6, then recording (B7) and submission (B8).
 | B1    | Project skeleton, sign-in and first deploy                 | Done, deploy pending                      |
 | B2    | Sound recognition and the whistle counter                  | Done, waiting on the laptop speaker check |
 | B3    | Ears and receivers, deploy route being switched to Amplify | Items 1, 2 and 4 done; item 3 held        |
-| B4    | Push alerts, cooker mode end to end, single-device check   | Done, waiting on the phone check          |
+| B4    | Push alerts, cooker mode end to end, single-device check   | Done                                      |
 | B5    | Build block                                                | Not started                               |
 | B6    | Build block                                                | Not started                               |
 | B7    | Record the demo video                                      | Not started                               |
@@ -61,7 +61,7 @@ Done:
 - Tests: push routing unit tests with a fake sender; the web-push sender's 404 and 410 handling; browser tests for the manifest and service worker, subscribing, a recorded push and the "Got it" acknowledgement, and single-device subscribing. Headless Chromium refuses to show notifications, so showing them is checked on the phone.
 - README: steps for an Android phone over USB (`adb reverse`, `pnpm run dev:phone`).
 
-Waiting on the user: the phone check (screen off, doorbell clip to the laptop's Kitchen ear: the phone buzzes with "Doorbell: Kitchen", and "Got it" shows as acknowledged on the laptop), and whether Android Chrome honours the per-sound vibration pattern.
+Phone check passed (Android phone over USB): with the screen off, playing the doorbell clip to the laptop's Kitchen ear made the phone buzz with "Doorbell: Kitchen", the vibration followed the doorbell's pattern, and "Got it" showed as acknowledged on the laptop.
 
 ## Next block: B5
 
