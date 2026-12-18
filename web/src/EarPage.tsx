@@ -1,19 +1,15 @@
 import {
+  DEVICE_NAME_MAX,
   HEIMDALL_SOUNDS,
   createEar,
+  heardFrom,
   type EarEvent,
   type Frame,
-  type HeimdallSound,
 } from "@heimdall/shared";
 import { useEffect, useRef, useState } from "react";
+import { SOUND_LABELS } from "./labels.ts";
 import { startListening, type Listener } from "./listen.ts";
-
-const LABELS: Record<HeimdallSound, string> = {
-  doorbell: "Doorbell",
-  smoke_alarm: "Smoke alarm",
-  baby_crying: "Baby crying",
-  whistle: "Cooker whistle",
-};
+import { Alerts, Flash, HubStatusLine, useHub } from "./receiving.tsx";
 
 type LoggedEvent = EarEvent & { at: Date };
 
@@ -27,7 +23,7 @@ declare global {
 function describe(event: EarEvent): string {
   switch (event.type) {
     case "sound":
-      return LABELS[event.sound];
+      return SOUND_LABELS[event.sound];
     case "whistle":
       return `Whistle ${event.n} of ${event.target}`;
     case "target_reached":
@@ -42,7 +38,13 @@ export function EarPage() {
   const [scores, setScores] = useState<Frame["scores"] | null>(null);
   const [events, setEvents] = useState<LoggedEvent[]>([]);
   const [whistles, setWhistles] = useState(0);
+  const [room, setRoom] = useState("Kitchen");
+  const [alertHere, setAlertHere] = useState(false);
   const listener = useRef<Listener | null>(null);
+  const roomName = room.trim();
+  const hub = useHub(
+    status !== "idle" && roomName ? { role: alertHere ? "both" : "ear", device: roomName } : null,
+  );
 
   useEffect(() => () => void listener.current?.stop(), []);
 
@@ -64,7 +66,11 @@ export function EarPage() {
         if (found.length === 0) return;
         const at = new Date();
         setEvents((old) => [...found.map((e) => ({ ...e, at })), ...old]);
-        for (const e of found) if (e.type === "whistle") setWhistles(e.n);
+        for (const e of found) {
+          if (e.type === "whistle") setWhistles(e.n);
+          const heard = heardFrom(e);
+          if (heard) hub.send({ type: "event", heard });
+        }
       });
       setStatus("listening");
     } catch (err) {
@@ -82,7 +88,36 @@ export function EarPage() {
   return (
     <section>
       <h2>Ear</h2>
+      <Flash count={hub.flashes} />
       <p>Sounds are recognised on this device. Audio never leaves it.</p>
+      {hub.configured ? (
+        <>
+          <label>
+            Room
+            <input
+              name="room"
+              value={room}
+              maxLength={DEVICE_NAME_MAX}
+              disabled={status !== "idle"}
+              onChange={(e) => setRoom(e.target.value)}
+            />
+          </label>
+          <label>
+            <span>
+              <input
+                type="checkbox"
+                name="alertHere"
+                checked={alertHere}
+                disabled={status !== "idle"}
+                onChange={(e) => setAlertHere(e.target.checked)}
+              />{" "}
+              Also alert on this device (single-device mode)
+            </span>
+          </label>
+        </>
+      ) : (
+        <p>Alerts stay on this device: no home connection is set up yet.</p>
+      )}
       <label>
         Whistles to count
         <input
@@ -109,6 +144,8 @@ export function EarPage() {
           {error}
         </p>
       )}
+      {status !== "idle" && hub.configured && <HubStatusLine hub={hub} />}
+      {alertHere && status !== "idle" && <Alerts hub={hub} />}
       <p aria-live="polite">
         Whistles: <output name="whistleCount">{whistles}</output> of {target}
       </p>
@@ -117,7 +154,7 @@ export function EarPage() {
         {HEIMDALL_SOUNDS.map((sound) => (
           <li key={sound}>
             <label>
-              {LABELS[sound]}
+              {SOUND_LABELS[sound]}
               <meter min={0} max={1} value={scores?.[sound] ?? 0} />
             </label>
           </li>

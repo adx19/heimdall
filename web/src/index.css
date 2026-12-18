@@ -4,6 +4,7 @@
   --color-text: #1b1b1b;
   --color-background: #ffffff;
   --color-error: #b00020;
+  --color-flash: #ffd400;
   --space: 1rem;
   --width-content: 28rem;
   color-scheme: light dark;
@@ -42,4 +43,26 @@ label {
 
 .error {
   color: var(--color-error);
+}
+
+/* A full-screen flash for each new alert: three slow pulses, well under three per second. */
+.flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-flash);
+  opacity: 0;
+  animation: flash 0.8s ease-in-out 3;
+}
+
+@keyframes flash {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: flash 2.4s ease-in-out 1;
+  }
 }

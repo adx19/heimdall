@@ -4,6 +4,7 @@ import { AuthScreen } from "./AuthScreen.tsx";
 import { configureAuth, readAwsConfig } from "./config.ts";
 import { EarPage } from "./EarPage.tsx";
 import { HomeScreen } from "./HomeScreen.tsx";
+import { ReceiverPage } from "./ReceiverPage.tsx";
 
 type Session = { state: "loading" } | { state: "signedOut" } | { state: "signedIn" };
 
@@ -23,9 +24,9 @@ export function App() {
     <main>
       <h1>Heimdall</h1>
       <nav>
-        <a href="#/">Home</a> · <a href="#/ear">Ear</a>
+        <a href="#/">Home</a> · <a href="#/ear">Ear</a> · <a href="#/receiver">Receiver</a>
       </nav>
-      {hash === "#/ear" ? <EarPage /> : <Account />}
+      {hash === "#/ear" ? <EarPage /> : hash === "#/receiver" ? <ReceiverPage /> : <Account />}
     </main>
   );
 }
