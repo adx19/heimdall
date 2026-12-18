@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { alertItem, fakePushService, startEar, startReceiver } from "./devices.ts";
 
 // Push alerts through the local hub. The hub records pushes instead of sending them
