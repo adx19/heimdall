@@ -29,7 +29,7 @@ pnpm run dev        # http://localhost:5173
 pnpm run check
 ```
 
-This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests and the ear-to-receiver tests. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
+This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests and the push tests. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
 
 To re-record the model's score traces in `fixtures/traces/` (replayed by the unit tests), run `RECORD_TRACES=1 pnpm --filter web run e2e --project clips`.
 
@@ -47,6 +47,26 @@ The local hub passes alerts between ears and receivers before anything is deploy
 4. In another tab or window, open http://localhost:5173/#/ear, name the room and press **Start listening**, then play a clip.
 
 The receiver shows each alert with a screen flash (and vibration on phones that support it), and **Acknowledge** tells every device in the home. Ticking **Also alert on this device** on the ear page is single-device mode: one phone both listens and alerts.
+
+## Push alerts on an Android phone (USB, no deploy)
+
+Push alerts reach a receiver even when its page is closed or the screen is off. With the phone on USB, `adb reverse` makes the phone's `localhost` reach the laptop, and `localhost` counts as a secure page, which push needs. The laptop and phone both need the internet, because pushes go through the browser's push service.
+
+Once:
+
+1. Make the push keys: `pnpm run push-keys`. This writes `api/.env` (the private key; git ignores it) and the public key into `web/.env.local`. Also add `VITE_HUB_URL=ws://localhost:5190` to `web/.env.local`.
+2. On the phone, turn on USB debugging: Settings, About phone, tap Build number seven times, then Developer options, USB debugging.
+3. Connect the phone by USB and allow USB debugging when it asks. `adb devices` should list it as `device` (`adb` is in the Android SDK platform-tools).
+
+Each time:
+
+1. Forward the two ports: `adb reverse tcp:5173 tcp:5173` and `adb reverse tcp:5190 tcp:5190`.
+2. Run `pnpm run hub` in one terminal (it should say "Push: on.") and `pnpm run dev:phone` in another. `dev:phone` listens on 127.0.0.1, which `adb reverse` reaches.
+3. On the phone, open Chrome at http://localhost:5173/#/receiver, name it "My phone", press **Start receiving**, then **Turn on alerts** and allow notifications.
+4. On the laptop, open http://localhost:5173/#/receiver, name it "Laptop" and press **Start receiving**. In another window, open http://localhost:5173/#/ear, set Room to "Kitchen" and press **Start listening**.
+5. Turn the phone's screen off and play `fixtures/clips/doorbell.wav` through the laptop's speakers.
+
+The phone buzzes with "Doorbell: Kitchen". Expand the notification and tap **Got it**: the laptop's receiver shows "Acknowledged by My phone". Tapping the notification itself opens the receiver page. In cooker mode the phone gets one push when the target is reached ("Cooker done: 3 whistles, Kitchen"); the open receiver page shows the live count.
 
 ## Deploy it (AWS)
 
