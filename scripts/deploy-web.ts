@@ -110,6 +110,9 @@ aws(
 );
 
 const Job = z.object({ job: z.object({ summary: z.object({ status: z.string() }) }) });
+/** A manual deploy of a small static site takes about a minute; give up well after that. */
+const JOB_LIMIT_MS = 10 * 60_000;
+const jobStarted = Date.now();
 for (;;) {
   const { status } = Job.parse(
     aws(
@@ -125,6 +128,10 @@ for (;;) {
   ).job.summary;
   if (status === "SUCCEED") break;
   if (status === "FAILED" || status === "CANCELLED") throw new Error(`Deployment ${status}`);
+  if (Date.now() - jobStarted > JOB_LIMIT_MS)
+    throw new Error(
+      `Amplify job ${deployment.jobId} is still ${status} after 10 minutes. Check it in the Amplify console, then run pnpm run deploy:web again.`,
+    );
   await new Promise((resolve) => setTimeout(resolve, 3000));
 }
 
