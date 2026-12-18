@@ -39,15 +39,19 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: /clips|no-aws|hub|push/,
+      testIgnore: /clips|no-aws|hub|push|repeat|demo|screenshots/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "firefox",
-      testIgnore: /clips|no-aws|hub|push/,
+      testIgnore: /clips|no-aws|hub|push|repeat|demo|screenshots/,
       use: { ...devices["Desktop Firefox"] },
     },
-    { name: "webkit", testIgnore: /clips|no-aws|hub|push/, use: { ...devices["Desktop Safari"] } },
+    {
+      name: "webkit",
+      testIgnore: /clips|no-aws|hub|push|repeat|demo|screenshots/,
+      use: { ...devices["Desktop Safari"] },
+    },
     // The ear needs no AWS: these run against a server with the AWS settings left empty.
     {
       name: "no-aws",
@@ -65,7 +69,7 @@ export default defineConfig({
     // An ear's events reaching receivers through the local hub.
     {
       name: "hub",
-      testMatch: /(hub|push)\.spec\.ts/,
+      testMatch: /(hub|push|repeat)\.spec\.ts/,
       timeout: 120_000,
       use: { ...devices["Desktop Chrome"], baseURL: HUB_URL },
     },
@@ -94,7 +98,12 @@ export default defineConfig({
       port: 5191,
       reuseExistingServer: false,
       // Pushes are recorded, not sent, and can be read at /pushes.
-      env: { HUB_PORT: "5191", PUSH_SENDER: "fake" },
+      env: {
+        HUB_PORT: "5191",
+        PUSH_SENDER: "fake",
+        REPEAT_EVERY_MS: "1500",
+        MISSED_AFTER_MS: "4500",
+      },
     },
   ],
 });

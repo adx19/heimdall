@@ -57,7 +57,9 @@ test("a receiver turns on alerts, gets one push for the smoke alarm, and Got it 
         payload: { title: string; alertId: string; vibrate: number[]; ackUrl: string };
       }[]
     ).filter((p) => p.endpoint === ENDPOINT && p.payload.title === "Smoke alarm: Kitchen");
-    expect(pushes).toHaveLength(1);
+    // One alert; it may have repeated already, with the same alert id.
+    expect(pushes.length).toBeGreaterThanOrEqual(1);
+    expect(new Set(pushes.map((p) => p.payload.alertId)).size).toBe(1);
     const push = pushes[0]!.payload;
     expect(push.vibrate).toEqual([800, 200, 800, 200, 800]);
     expect(push.ackUrl).toBe(`${HUB}/push-ack`);

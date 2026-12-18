@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { alertItem, startEar, startReceiver } from "./devices.ts";
+import { alertItem, gotIt, startEar, startReceiver, takeover } from "./devices.ts";
 // Ears and receivers through the local hub. Each test uses a different clip, because the hub
 // keeps one home in memory and the same sound within a few seconds gives only one alert.
 
@@ -19,7 +19,10 @@ test("an ear's doorbell alerts every receiver, and an acknowledgement reaches bo
     await expect(alertItem(phone, "Doorbell")).toContainText("Hall", { timeout: 30_000 });
     await expect(alertItem(partner, "Doorbell")).toContainText("Hall");
 
-    await alertItem(phone, "Doorbell").getByRole("button", { name: "Acknowledge" }).click();
+    await expect(takeover(phone)).toContainText("Doorbell");
+    await expect(takeover(partner)).toContainText("Hall");
+    await gotIt(phone).click();
+    await expect(takeover(partner)).toHaveCount(0);
     await expect(alertItem(phone, "Doorbell")).toContainText("Acknowledged by My phone");
     await expect(alertItem(partner, "Doorbell")).toContainText("Acknowledged by My phone");
     await expect(alertItem(partner, "Doorbell").getByRole("button")).toHaveCount(0);
@@ -33,7 +36,7 @@ test("single-device mode: the ear alerts on its own screen", async ({ baseURL })
   const { browser, ear, errors } = await startEar(baseURL, "baby-crying", "Nursery", true);
   try {
     await expect(alertItem(ear, "Baby crying")).toContainText("Nursery", { timeout: 30_000 });
-    await alertItem(ear, "Baby crying").getByRole("button", { name: "Acknowledge" }).click();
+    await gotIt(ear).click();
     await expect(alertItem(ear, "Baby crying")).toContainText("Acknowledged by Nursery");
     expect(errors).toEqual([]);
   } finally {

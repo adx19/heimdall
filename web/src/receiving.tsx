@@ -8,6 +8,7 @@ import {
 } from "@heimdall/shared";
 import { useEffect, useRef, useState } from "react";
 import { openHub, readHubUrl, type HubConnection, type HubStatus } from "./hub.ts";
+import { CheckIcon, CookerIcon, MissedIcon, soundOf } from "./icons.tsx";
 import { timeOfDay } from "./labels.ts";
 import { existingSubscription, pushSupported, readVapidKey, subscribeToPush } from "./push.ts";
 
@@ -16,8 +17,12 @@ function vibrate(what: AlertWhat) {
 }
 
 const RECEIVES: Role[] = ["receiver", "both"];
+const TEST_ALERT: AlertWhat = { kind: "sound", sound: "doorbell" };
 
 type WhistleCount = { room: string; n: number; target: number };
+
+/** What fills the screen: a real alert, or this device's own test alert. */
+export type Incoming = { alert: Alert; test: boolean };
 
 /** This device's place in the home: joins the hub while `join` is set, and keeps its alerts. */
 export function useHub(join: { role: Role; device: string } | null) {
@@ -28,6 +33,11 @@ export function useHub(join: { role: Role; device: string } | null) {
   const [whistle, setWhistle] = useState<WhistleCount | null>(null);
   const [flashes, setFlashes] = useState(0);
   const [pushOn, setPushOn] = useState(false);
+  const [tested, setTested] = useState<boolean | null>(null);
+  const [testAlert, setTestAlert] = useState<Alert | null>(null);
+  // Alerts that arrived while this page was open: these take over the screen even once missed.
+  const [live, setLive] = useState<ReadonlySet<string>>(new Set());
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const connection = useRef<HubConnection | null>(null);
   const role = join?.role;
   const device = join?.device;
@@ -57,15 +67,23 @@ export function useHub(join: { role: Role; device: string } | null) {
             case "history":
               return setAlerts(m.alerts);
             case "alert":
+              // A new alert, or a repeat of one nobody has acknowledged yet.
               setAlerts((old) => [m.alert, ...old.filter((a) => a.alertId !== m.alert.alertId)]);
+              setLive((old) => new Set(old).add(m.alert.alertId));
               setFlashes((n) => n + 1);
               return vibrate(m.alert.heard);
             case "acked":
               return setAlerts((old) =>
                 old.map((a) => (a.alertId === m.alertId ? { ...a, ack: m.ack } : a)),
               );
+            case "missed":
+              return setAlerts((old) =>
+                old.map((a) => (a.alertId === m.alertId ? { ...a, missed: true } : a)),
+              );
             case "whistle":
               return setWhistle({ room: m.room, n: m.n, target: m.target });
+            case "tested":
+              return setTested(m.pushed);
             case "error":
               return setError(m.error);
           }
@@ -81,6 +99,17 @@ export function useHub(join: { role: Role; device: string } | null) {
     };
   }, [url, role, device]);
 
+  const send = (message: ClientMessage) => connection.current?.send(message);
+
+  const waiting = alerts.find(
+    (a) => !a.ack && !dismissed.has(a.alertId) && (!a.missed || live.has(a.alertId)),
+  );
+  const incoming: Incoming | null = testAlert
+    ? { alert: testAlert, test: true }
+    : waiting
+      ? { alert: waiting, test: false }
+      : null;
+
   return {
     configured: url !== null,
     status,
@@ -89,9 +118,33 @@ export function useHub(join: { role: Role; device: string } | null) {
     whistle,
     flashes,
     pushOn,
-    send: (message: ClientMessage) => connection.current?.send(message),
+    tested,
+    incoming,
+    send,
+    acknowledge(alertId: string) {
+      setDismissed((old) => new Set(old).add(alertId));
+      send({ type: "ack", alertId });
+    },
+    /** Alerts this device only: on screen now, and as a push if alerts are on. */
+    async sendTest() {
+      setTested(null);
+      setTestAlert({
+        alertId: "test",
+        heard: TEST_ALERT,
+        room: device ?? "This device",
+        at: new Date().toISOString(),
+        ack: null,
+      });
+      setFlashes((n) => n + 1);
+      vibrate(TEST_ALERT);
+      const subscription = await existingSubscription();
+      send({ type: "test", ...(subscription && { endpoint: subscription.endpoint }) });
+    },
+    closeTest: () => setTestAlert(null),
   };
 }
+
+export type Hub = ReturnType<typeof useHub>;
 
 const STATUS_TEXT: Record<HubStatus | "off", string> = {
   off: "Not connected.",
@@ -101,10 +154,12 @@ const STATUS_TEXT: Record<HubStatus | "off", string> = {
   closed: "Not connected.",
 };
 
-export function HubStatusLine({ hub }: { hub: ReturnType<typeof useHub> }) {
+export function HubStatusLine({ hub }: { hub: Hub }) {
   return (
     <>
-      <p aria-live="polite">{STATUS_TEXT[hub.status]}</p>
+      <p className="status" data-state={hub.status} aria-live="polite">
+        {STATUS_TEXT[hub.status]}
+      </p>
       {hub.error && (
         <p className="error" role="alert">
           {hub.error}
@@ -114,53 +169,137 @@ export function HubStatusLine({ hub }: { hub: ReturnType<typeof useHub> }) {
   );
 }
 
-/** Flashes the screen once per new alert. */
-export function Flash({ count }: { count: number }) {
-  return count > 0 ? <div key={count} className="flash" aria-hidden="true" /> : null;
+/**
+ * An alert that nobody has acknowledged fills the screen in its sound's colour, flashing on
+ * arrival and on every repeat, until someone taps Got it.
+ */
+export function Takeover({ hub }: { hub: Hub }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const incoming = hub.incoming;
+  const alertId = incoming?.alert.alertId;
+
+  useEffect(() => {
+    if (alertId) button.current?.focus();
+  }, [alertId]);
+
+  if (!incoming) return null;
+  const { alert, test } = incoming;
+  const { Icon, className } = soundOf(alert.heard);
+  const label = test ? "Test alert" : alertLabel(alert.heard);
+
+  return (
+    <div
+      className={`takeover ${className}`}
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="takeover-title"
+      aria-describedby="takeover-details"
+    >
+      <div key={hub.flashes} className="takeover-flash" aria-hidden="true" />
+      <div className="takeover-body">
+        <Icon />
+        <h2 id="takeover-title">{label}</h2>
+        <div id="takeover-details">
+          <p className="where">{alert.room}</p>
+          <p className="when">
+            {alert.missed ? "Missed. " : ""}Heard at {timeOfDay(alert.at)}
+          </p>
+          {test && (
+            <p className="when">
+              {hub.tested === true && "Sent to this device as a notification too."}
+              {hub.tested === false && "No notification sent: turn on alerts first."}
+            </p>
+          )}
+        </div>
+      </div>
+      <button
+        ref={button}
+        type="button"
+        onClick={() => (test ? hub.closeTest() : hub.acknowledge(alert.alertId))}
+      >
+        Got it
+      </button>
+    </div>
+  );
 }
 
-export function Alerts({ hub }: { hub: ReturnType<typeof useHub> }) {
+export function WhistleCountLine({ hub }: { hub: Hub }) {
+  if (!hub.whistle) return null;
   return (
-    <>
-      {hub.whistle && (
-        <p aria-live="polite">
-          {hub.whistle.room}: whistle {hub.whistle.n} of {hub.whistle.target}
-        </p>
-      )}
-      <h3>Alerts</h3>
+    <p className="whistle-count sound-cooker" aria-live="polite">
+      <CookerIcon className="icon" />
+      {hub.whistle.room}: whistle {hub.whistle.n} of {hub.whistle.target}
+    </p>
+  );
+}
+
+export function History({ hub }: { hub: Hub }) {
+  return (
+    <section className="page" aria-labelledby="history-title">
+      <h3 id="history-title">History</h3>
       {hub.alerts.length === 0 ? (
-        <p>No alerts yet.</p>
+        <p className="note">No alerts yet.</p>
       ) : (
-        <ol aria-label="Alerts" aria-live="polite">
-          {hub.alerts.map((a) => (
-            <li key={a.alertId}>
-              <strong>{alertLabel(a.heard)}</strong> in {a.room} at {timeOfDay(a.at)}.{" "}
-              {a.ack ? (
-                <span>
-                  Acknowledged by {a.ack.by} at {timeOfDay(a.ack.at)}.
+        <ol className="history" aria-label="Alerts" aria-live="polite">
+          {hub.alerts.map((a) => {
+            const { Icon, className } = soundOf(a.heard);
+            return (
+              <li key={a.alertId} className={className}>
+                <span className="sound-tile">
+                  <Icon />
                 </span>
-              ) : (
-                <button type="button" onClick={() => hub.send({ type: "ack", alertId: a.alertId })}>
-                  Acknowledge
-                </button>
-              )}
-            </li>
-          ))}
+                <div>
+                  <p className="what">{alertLabel(a.heard)}</p>
+                  <p className="meta">
+                    {a.room}, {timeOfDay(a.at)}
+                  </p>
+                </div>
+                <div className="row">
+                  {a.missed && (
+                    <span className="badge badge-missed">
+                      <MissedIcon />
+                      Missed
+                    </span>
+                  )}
+                  {a.ack ? (
+                    <span className="badge badge-acked">
+                      <CheckIcon />
+                      Acknowledged by {a.ack.by} at {timeOfDay(a.ack.at)}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => hub.acknowledge(a.alertId)}
+                    >
+                      Got it
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ol>
       )}
-    </>
+    </section>
   );
 }
 
 /** Turns on alerts that arrive while this page is closed. Asks for permission only after a tap. */
-export function PushSwitch({ hub }: { hub: ReturnType<typeof useHub> }) {
+export function PushSwitch({ hub }: { hub: Hub }) {
   const key = readVapidKey();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
 
-  if (!pushSupported()) return <p>This browser cannot alert you while the page is closed.</p>;
-  if (!key) return <p>Alerts while the page is closed are not configured yet.</p>;
-  if (hub.pushOn) return <p>Alerts are on for this device, even when this page is closed.</p>;
+  if (!pushSupported())
+    return <p className="note">This browser cannot alert you while the page is closed.</p>;
+  if (!key) return <p className="note">Alerts while the page is closed are not set up yet.</p>;
+  if (hub.pushOn)
+    return (
+      <p className="status" data-state="connected">
+        Alerts are on for this device, even when this page is closed.
+      </p>
+    );
 
   async function turnOn(publicKey: string) {
     setBusy(true);

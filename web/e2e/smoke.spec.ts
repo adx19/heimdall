@@ -9,6 +9,8 @@ test("the sign-in and sign-up screens load without console errors", async ({ pag
 
   await page.goto("/");
   await expect(page).toHaveTitle("Heimdall");
+  await expect(page.getByRole("link", { name: /Ear.*listen for sounds/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Receiver.*to be alerted/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 
   await page.getByRole("button", { name: "Create an account" }).click();
@@ -25,7 +27,7 @@ test("the ear page loads without console errors", async ({ page }) => {
   page.on("pageerror", (err) => errors.push(err.message));
 
   await page.goto("/#/ear");
-  await expect(page.getByRole("heading", { name: "Ear" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ear", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
   expect(errors).toEqual([]);
 });

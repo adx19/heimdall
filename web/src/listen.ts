@@ -23,8 +23,17 @@ export type Listener = { stop: () => Promise<void> };
 /** The model's strongest classes for a frame, for tuning (for example "Steam 0.62"). */
 export type TopClasses = string[];
 
+/** How loud the window is, from 0 (silence, -60 dBFS or less) to 1 (full scale). */
+function levelOf(samples: Float32Array): number {
+  let sum = 0;
+  for (const s of samples) sum += s * s;
+  const rms = Math.sqrt(sum / samples.length);
+  const db = 20 * Math.log10(Math.max(rms, 1e-6));
+  return Math.min(1, Math.max(0, (db + 60) / 60));
+}
+
 export async function startListening(
-  onFrame: (frame: Frame, top: TopClasses) => void,
+  onFrame: (frame: Frame, top: TopClasses, level: number) => void,
 ): Promise<Listener> {
   const classifier = await AudioClassifier.createFromOptions(
     { wasmLoaderPath, wasmBinaryPath },
@@ -67,6 +76,7 @@ export async function startListening(
     onFrame(
       { t: Math.round((samplesSeen / SAMPLE_RATE) * 1000), scores: soundScores(categories) },
       top,
+      levelOf(window),
     );
   };
   source.connect(capture);

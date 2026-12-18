@@ -41,9 +41,12 @@ export async function subscribeToPush(key: string): Promise<PushSubscriptionData
   return PushSubscriptionData.parse(subscription.toJSON());
 }
 
-/** The existing subscription, if alerts were turned on here before. Never asks for permission. */
+/**
+ * The existing subscription, if alerts were turned on here before. Never asks for permission.
+ * (Browsers drop the subscription when notifications are blocked, so none is left to find.)
+ */
 export async function existingSubscription(): Promise<PushSubscriptionData | null> {
-  if (!pushSupported() || Notification.permission !== "granted") return null;
+  if (!pushSupported()) return null;
   const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
   const parsed = PushSubscriptionData.safeParse(subscription?.toJSON());
   return parsed.success ? parsed.data : null;
