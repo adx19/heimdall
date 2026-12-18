@@ -1,68 +1,696 @@
-/* Plain functional styles. The visual design comes later. */
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+
+/*
+ * Heimdall's look: bold, high contrast, built for reading at a glance across a room.
+ * Font: Atkinson Hyperlegible Next (Braille Institute, SIL Open Font License 1.1).
+ * Each sound has a colour, always shown with its icon and its name.
+ * Contrast pairs are checked against WCAG AA in src/contrast.test.ts.
+ */
 :root {
-  --font-body: system-ui, sans-serif;
-  --color-text: #1b1b1b;
-  --color-background: #ffffff;
-  --color-error: #b00020;
-  --color-flash: #ffd400;
-  --space: 1rem;
-  --width-content: 28rem;
   color-scheme: light dark;
+
+  --font:
+    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --weight-body: 450;
+  --weight-strong: 700;
+  --weight-heavy: 800;
+
+  --text-s: 1rem;
+  --text-m: 1.125rem;
+  --text-l: 1.5rem;
+  --text-xl: clamp(2rem, 6vw, 2.75rem);
+  --text-huge: clamp(3rem, 14vw, 6rem);
+  --line: 1.45;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 0.375rem;
+  --radius-l: 0.75rem;
+  --border: 2px;
+  --touch: 3.5rem;
+  --width-content: 34rem;
+
+  /* Light theme */
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --text: #0b0d12;
+  --text-muted: #424857;
+  --line-color: #c9ced9;
+  --accent: #0b0d12;
+  --on-accent: #ffffff;
+  --focus: #2563eb;
+  --error: #b42318;
+  --ok: #146c2e;
+
+  /* Sound colours: the same fills in both themes, each with the text colour that reads on it. */
+  --doorbell: #2563eb;
+  --on-doorbell: #ffffff;
+  --smoke: #dc2626;
+  --on-smoke: #ffffff;
+  --baby: #9333ea;
+  --on-baby: #ffffff;
+  --cooker: #f97316;
+  --on-cooker: #0b0d12;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-text: #f0f0f0;
-    --color-background: #121212;
-    --color-error: #ff8a8a;
+    --bg: #0b0d12;
+    --surface: #161a23;
+    --text: #f4f6fa;
+    --text-muted: #b4bac7;
+    --line-color: #343b4a;
+    --accent: #f4f6fa;
+    --on-accent: #0b0d12;
+    --focus: #7aa7ff;
+    --error: #ff8a80;
+    --ok: #6ee391;
   }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: var(--font-body);
-  color: var(--color-text);
-  background: var(--color-background);
+  font-family: var(--font);
+  font-size: var(--text-m);
+  font-weight: var(--weight-body);
+  line-height: var(--line);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  font-weight: var(--weight-heavy);
+  margin: 0;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-l);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Page frame */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border) solid var(--line-color);
+  background: var(--surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-l);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.brand svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.app-nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.app-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.app-nav a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 main {
   max-width: var(--width-content);
   margin: 0 auto;
-  padding: var(--space);
+  padding: var(--space-5) var(--space-4) var(--space-7);
 }
+
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lede {
+  font-size: var(--text-m);
+  color: var(--text-muted);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: var(--border) solid var(--line-color);
+}
+
+/* Forms and buttons */
 
 form {
   display: grid;
-  gap: var(--space);
+  gap: var(--space-4);
 }
 
-label {
+label,
+.field {
   display: grid;
-  gap: calc(var(--space) / 4);
+  gap: var(--space-1);
+  font-weight: var(--weight-strong);
+}
+
+input:not([type="checkbox"]) {
+  font: inherit;
+  font-weight: var(--weight-body);
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  color: var(--text);
+  background: var(--surface);
+  border: var(--border) solid var(--text-muted);
+  border-radius: var(--radius);
+}
+
+input:disabled {
+  opacity: 0.7;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--weight-body);
+}
+
+.check input {
+  width: 1.75rem;
+  height: 1.75rem;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+button,
+.button {
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius);
+  border: var(--border) solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.secondary,
+.button.secondary {
+  background: transparent;
+  color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.big {
+  width: 100%;
+  min-height: 5rem;
+  font-size: var(--text-l);
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.stepper button {
+  width: var(--touch);
+  padding: 0;
+  font-size: var(--text-l);
+}
+
+.stepper output {
+  display: grid;
+  place-items: center;
+  min-width: 4rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
 }
 
 .error {
-  color: var(--color-error);
+  color: var(--error);
+  font-weight: var(--weight-strong);
 }
 
-/* A full-screen flash for each new alert: three slow pulses, well under three per second. */
-.flash {
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.status::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: var(--border) solid currentColor;
+}
+
+.status[data-state="connected"]::before {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--text-s);
+}
+
+/* Home: choose what this device is */
+
+.choices {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  border: var(--border) solid var(--text);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.choice svg {
+  grid-row: span 2;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.choice strong {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  line-height: 1;
+}
+
+.choice span {
+  color: var(--text-muted);
+}
+
+.choice:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.choice:hover span {
+  color: inherit;
+}
+
+/* Sounds: a colour per sound, always with its icon and name */
+
+.sound-doorbell {
+  --sound: var(--doorbell);
+  --on-sound: var(--on-doorbell);
+}
+.sound-smoke_alarm {
+  --sound: var(--smoke);
+  --on-sound: var(--on-smoke);
+}
+.sound-baby_crying {
+  --sound: var(--baby);
+  --on-sound: var(--on-baby);
+}
+.sound-cooker,
+.sound-whistle {
+  --sound: var(--cooker);
+  --on-sound: var(--on-cooker);
+}
+
+.sound-tile {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border-radius: var(--radius);
+  background: var(--sound);
+  color: var(--on-sound);
+}
+
+.sound-tile svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* History */
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.history li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  align-items: start;
+  padding: var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: var(--border) solid var(--line-color);
+  border-left: 0.5rem solid var(--sound);
+}
+
+.history .what {
+  font-size: var(--text-l);
+  font-weight: var(--weight-heavy);
+  line-height: 1.15;
+}
+
+.history .meta {
+  color: var(--text-muted);
+}
+
+.history .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  grid-column: 2;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-s);
+  font-weight: var(--weight-heavy);
+  border: var(--border) solid currentColor;
+}
+
+.badge svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+/* An icon inline with text. */
+.icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+
+.badge-missed {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.badge-acked {
+  color: var(--ok);
+}
+
+.whistle-count {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--sound);
+  color: var(--on-sound);
+  font-size: var(--text-l);
+  font-weight: var(--weight-heavy);
+}
+
+/* An incoming alert takes over the whole screen until someone taps Got it. */
+
+.takeover {
   position: fixed;
   inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-5);
+  padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-5)
+    max(var(--space-6), env(safe-area-inset-bottom));
+  background: var(--sound);
+  color: var(--on-sound);
+  overflow: auto;
+}
+
+.takeover-body {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 40rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.takeover-body svg {
+  width: clamp(5rem, 24vw, 9rem);
+  height: clamp(5rem, 24vw, 9rem);
+}
+
+.takeover h2 {
+  font-size: var(--text-huge);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.takeover .where {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+}
+
+.takeover .when {
+  font-size: var(--text-l);
+  font-weight: var(--weight-strong);
+}
+
+.takeover button {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  min-height: 7rem;
+  font-size: var(--text-xl);
+  border: 0.25rem solid var(--on-sound);
+  background: var(--on-sound);
+  color: var(--sound);
+  border-radius: var(--radius-l);
+}
+
+/* The flash: the screen pulses between the page and the sound's colour, three slow pulses
+   (well under three a second), then stays in the colour. One gentle pulse with reduced motion. */
+.takeover-flash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
-  background: var(--color-flash);
+  background: var(--bg);
   opacity: 0;
   animation: flash 0.8s ease-in-out 3;
 }
 
 @keyframes flash {
   50% {
-    opacity: 0.85;
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flash {
+  .takeover-flash {
     animation: flash 2.4s ease-in-out 1;
   }
+}
+
+/* Ear: a calm live level meter */
+
+.level {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.level-bar {
+  height: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--line-color);
+  overflow: hidden;
+}
+
+.level-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--text);
+  transform-origin: left;
+  transform: scaleX(var(--level, 0));
+  transition: transform 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-bar span {
+    transition: none;
+  }
+}
+
+.listening {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-l);
+  font-weight: var(--weight-heavy);
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: var(--weight-strong);
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.scores meter {
+  width: 100%;
+}
+
+/* Setup checklist */
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.checklist li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: var(--border) solid var(--line-color);
+}
+
+.checklist li[data-done="true"] {
+  border-color: var(--ok);
+}
+
+.checklist .mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: var(--border) solid var(--text-muted);
+  font-weight: var(--weight-heavy);
+}
+
+.checklist li[data-done="true"] .mark {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--bg);
+}
+
+.checklist .mark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.checklist .step {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.checklist strong {
+  font-size: var(--text-l);
+  line-height: 1.2;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

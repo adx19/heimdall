@@ -7,10 +7,14 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
+    "test": "vp test run",
     "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
-    "browsers": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium firefox webkit"
+    "browsers": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium firefox webkit",
+    "demo": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test -c playwright.demo.config.ts --project demo",
+    "screenshots": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test -c playwright.demo.config.ts --project screenshots"
   },
   "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "catalog:",
     "@heimdall/shared": "workspace:*",
     "@mediapipe/tasks-audio": "catalog:",
     "aws-amplify": "catalog:",

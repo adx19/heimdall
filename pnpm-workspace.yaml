@@ -13,6 +13,7 @@ catalog:
   "@aws-sdk/client-sfn": 3.1192.0
   "@aws-sdk/client-ssm": 3.1192.0
   "@aws-sdk/lib-dynamodb": 3.1192.0
+  "@fontsource-variable/atkinson-hyperlegible-next": 5.3.1
   "@mediapipe/tasks-audio": 1.4.0
   "@playwright/test": 1.66.0
   "@types/aws-lambda": 8.10.165
