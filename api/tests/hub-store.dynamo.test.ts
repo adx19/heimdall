@@ -3,12 +3,10 @@ import { randomUUID } from "node:crypto";
 import { CreateTableCommand, DynamoDBClient, ListTablesCommand } from "@aws-sdk/client-dynamodb";
 import { afterAll, beforeAll } from "vite-plus/test";
 import { dynamoHubStore } from "../src/dynamo-hub-store.ts";
-import { memoryHubStore } from "../src/memory-hub-store.ts";
 import { hubStoreContract } from "./hub-store-contract.ts";
 
-hubStoreContract("memory", async () => memoryHubStore());
-
-// DynamoDB Local in Docker (Docker Desktop must be running). One container per test run,
+// The hub store cases on DynamoDB Local in Docker (Docker Desktop must be running). Run by
+// pnpm run check:dynamo, and by pnpm run check when Docker is reachable. One container per test run,
 // one fresh table per test. The keys and index match the Table in template.yaml.
 const IMAGE = "amazon/dynamodb-local:3.3.2";
 let container = "";

@@ -8,7 +8,7 @@ Sound recognition runs on the ear device with Google's YAMNet model (through Med
 ## What you need
 
 - Node.js 26.15.0 (pinned in `.node-version`) and pnpm 12.29.0, both managed by [Vite+](https://viteplus.dev) (`vp`)
-- Docker Desktop, running, for the check (the hub storage tests use DynamoDB Local, image `amazon/dynamodb-local:3.3.2`)
+- Docker Desktop, for the DynamoDB storage tests (DynamoDB Local, image `amazon/dynamodb-local:3.3.2`)
 - For deploying: AWS CLI v2 and AWS SAM CLI
 
 ## Run it locally
@@ -30,7 +30,7 @@ pnpm run dev        # http://localhost:5173
 pnpm run check
 ```
 
-This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests and the push tests. The hub storage tests run the same cases against the in-memory store and the DynamoDB store, the latter in a DynamoDB Local container that the tests start and stop. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
+This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests and the push tests. The hub storage tests run the same cases against the in-memory store and the DynamoDB store, the latter in a DynamoDB Local container that the tests start and stop. `pnpm run check` runs those only when Docker is reachable and prints "skipped: Docker not running" otherwise; `pnpm run check:dynamo` runs them on their own. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
 
 To re-record the model's score traces in `fixtures/traces/` (replayed by the unit tests), run `RECORD_TRACES=1 pnpm --filter web run e2e --project clips`.
 

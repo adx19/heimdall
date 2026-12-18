@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "vp check && vp run -r test && pnpm --filter web run e2e",
+    "check": "vp check && vp run -r test && pnpm --filter web run e2e && node scripts/dynamo-if-docker.ts",
+    "check:dynamo": "pnpm --filter @heimdall/api run test:dynamo",
     "fix": "vp check --fix",
     "dev": "pnpm --filter web run dev",
     "dev:phone": "pnpm --filter web exec vp dev --host 127.0.0.1",

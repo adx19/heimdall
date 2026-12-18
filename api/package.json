@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vp test run",
+    "test": "vp test run --exclude \"**/*.dynamo.test.ts\"",
     "build": "node scripts/build.ts",
     "hub": "node --env-file-if-exists=.env scripts/local-hub.ts",
     "push-keys": "node scripts/push-keys.ts",
-    "push-keys:ssm": "node scripts/push-keys-ssm.ts"
+    "push-keys:ssm": "node scripts/push-keys-ssm.ts",
+    "test:dynamo": "vp test run tests/hub-store.dynamo.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-apigatewaymanagementapi": "catalog:",
