@@ -1,6 +1,17 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Heimdall backend (sign-in, homes API, web hosting)
+Description: Heimdall backend (sign-in, homes API, live hub, push, web hosting)
+
+Parameters:
+  PushKeysPath:
+    Type: String
+    Default: /heimdall/push
+    AllowedPattern: ^(/[A-Za-z0-9_.-]+)+$
+    Description: SSM path holding public-key (String) and private-key (SecureString). The deploy script makes them.
+  VapidSubject:
+    Type: String
+    Default: https://github.com/adx19/heimdall
+    Description: Contact URL sent to push services with each push.
 
 Globals:
   Function:
@@ -48,11 +59,23 @@ Resources:
           AttributeType: S
         - AttributeName: sk
           AttributeType: S
+        - AttributeName: byTime
+          AttributeType: S
       KeySchema:
         - AttributeName: pk
           KeyType: HASH
         - AttributeName: sk
           KeyType: RANGE
+      # A home's alerts, newest first (only alert items have byTime).
+      LocalSecondaryIndexes:
+        - IndexName: byTime
+          KeySchema:
+            - AttributeName: pk
+              KeyType: HASH
+            - AttributeName: byTime
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
 
   WebApp:
     Type: AWS::Amplify::App
@@ -93,6 +116,8 @@ Resources:
 
   HomesFunction:
     Type: AWS::Serverless::Function
+    Metadata:
+      SkipBuild: true # bundled by scripts/build.ts
     Properties:
       CodeUri: dist/homes/
       Handler: index.handler
@@ -122,6 +147,127 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${HomesFunction}"
       RetentionInDays: 14
 
+  # The live hub: ears and receivers connect here with ?token=<Cognito ID token>.
+  HubApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: heimdall-hub
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: $request.body.action
+
+  HubIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HubApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${HubFunction.Arn}/invocations"
+
+  HubConnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HubApi
+      RouteKey: $connect
+      AuthorizationType: NONE # the function checks the Cognito token itself
+      Target: !Sub "integrations/${HubIntegration}"
+
+  HubDisconnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HubApi
+      RouteKey: $disconnect
+      Target: !Sub "integrations/${HubIntegration}"
+
+  HubMessageRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HubApi
+      RouteKey: $default
+      Target: !Sub "integrations/${HubIntegration}"
+
+  HubStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [HubConnectRoute, HubDisconnectRoute, HubMessageRoute]
+    Properties:
+      ApiId: !Ref HubApi
+      StageName: live
+      AutoDeploy: true
+
+  HubInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref HubFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HubApi}/*"
+
+  HubFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      SkipBuild: true # bundled by scripts/build.ts
+    Properties:
+      CodeUri: dist/ws/
+      Handler: index.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          USER_POOL_ID: !Ref UserPool
+          USER_POOL_CLIENT_ID: !Ref UserPoolClient
+          HUB_ENDPOINT: !Sub "https://${HubApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/live"
+          PUSH_KEYS_PATH: !Ref PushKeysPath
+          VAPID_SUBJECT: !Ref VapidSubject
+          ACK_URL: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/push-ack"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HubApi}/live/POST/@connections/*"
+            - Effect: Allow
+              Action: ssm:GetParameters
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${PushKeysPath}/*"
+
+  HubFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${HubFunction}"
+      RetentionInDays: 14
+
+  # A notification's "Got it". No sign-in: the subscription endpoint identifies the device.
+  PushAckFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      SkipBuild: true # bundled by scripts/build.ts
+    Properties:
+      CodeUri: dist/push-ack/
+      Handler: index.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          HUB_ENDPOINT: !Sub "https://${HubApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/live"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HubApi}/live/POST/@connections/*"
+      Events:
+        PushAck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /push-ack
+            Auth:
+              Authorizer: NONE
+
+  PushAckFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${PushAckFunction}"
+      RetentionInDays: 14
+
 Outputs:
   Region:
     Value: !Ref AWS::Region
@@ -131,6 +277,8 @@ Outputs:
     Value: !Ref UserPoolClient
   ApiUrl:
     Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  HubUrl:
+    Value: !Sub "wss://${HubApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/live"
   WebAppId:
     Value: !GetAtt WebApp.AppId
   WebUrl:
