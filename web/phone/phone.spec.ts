@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { VIBRATION } from "@heimdall/shared";
 import { alertItem, startEar, startReceiver, takeover } from "../e2e/devices.ts";
 import {
   PhoneTab,
@@ -94,14 +93,16 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
     const alertId = first.payload.alertId;
 
     step("Pushed; checking the notification and the vibration on the phone");
-    // The phone posted the notification and ran the doorbell's vibration, screen off.
+    // The phone posted the notification and vibrated for it, screen off. Android plays the site
+    // channel's vibration, not the pattern sent with the notification, so any vibration from a
+    // Chrome notification since the doorbell counts; the sound's own pattern is checked only on
+    // the open receiver page.
     await until("the notification on the phone", () => notificationsFor(alertId) > 0, 20_000);
-    const doorbell = [...VIBRATION.doorbell];
     const vibrated = () =>
       chromeNotificationVibrations(since).filter(
-        (v) => !v.status.startsWith("ignored") && patternOf(v.played).join() === doorbell.join(),
+        (v) => !v.status.startsWith("ignored") && patternOf(v.played).length > 0,
       );
-    await until("the doorbell vibration", () => vibrated().length >= 1, 20_000);
+    await until("the notification's vibration", () => vibrated().length >= 1, 20_000);
 
     step("Seen; waiting for two repeats");
     // Nobody acknowledges: it is pushed again every 15 s and the phone vibrates again.
