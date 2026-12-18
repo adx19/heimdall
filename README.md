@@ -8,6 +8,7 @@ Sound recognition runs on the ear device with Google's YAMNet model (through Med
 ## What you need
 
 - Node.js 26.15.0 (pinned in `.node-version`) and pnpm 12.29.0, both managed by [Vite+](https://viteplus.dev) (`vp`)
+- Docker Desktop, running, for the check (the hub storage tests use DynamoDB Local, image `amazon/dynamodb-local:3.3.2`)
 - For deploying: AWS CLI v2 and AWS SAM CLI
 
 ## Run it locally
@@ -29,7 +30,7 @@ pnpm run dev        # http://localhost:5173
 pnpm run check
 ```
 
-This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests and the push tests. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
+This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests and the push tests. The hub storage tests run the same cases against the in-memory store and the DynamoDB store, the latter in a DynamoDB Local container that the tests start and stop. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
 
 To re-record the model's score traces in `fixtures/traces/` (replayed by the unit tests), run `RECORD_TRACES=1 pnpm --filter web run e2e --project clips`.
 
@@ -70,33 +71,37 @@ The phone buzzes with "Doorbell: Kitchen". Expand the notification and tap **Got
 
 ## Deploy it (AWS)
 
-Everything runs in one AWS SAM stack named `heimdall`: Cognito (sign-in), DynamoDB, an API Gateway HTTP API with a Lambda function, and an Amplify Hosting app for the web app.
+Everything runs in one AWS SAM stack named `heimdall`, in ap-southeast-2 (Sydney) unless `AWS_REGION` says otherwise:
 
-1. Sign the AWS CLI in with your console credentials, into a profile of your choice, and give the profile your region:
+- Cognito for sign-in, and one DynamoDB table for homes, live connections, alerts and push subscriptions
+- an API Gateway HTTP API: the homes routes (signed in) and `POST /push-ack` (a notification's "Got it", no sign-in)
+- an API Gateway WebSocket API, the live hub: `$connect` checks the Cognito ID token the web app sends, then ears' events reach every receiver in the home
+- Lambda functions (Node.js 24, arm64) for both APIs; the hub function sends Web Push alerts
+- an Amplify Hosting app for the web app
 
-   ```sh
-   aws login --profile <profile>
-   aws configure set region <region> --profile <profile>
-   ```
+The push keys live in SSM Parameter Store under `/heimdall/push` (`public-key`, and `private-key` as a SecureString). The deploy makes them the first time; they are never in the repo or the template.
 
-2. Point the tools at that profile for this shell:
-
-   ```sh
-   export AWS_PROFILE=<profile>          # PowerShell: $env:AWS_PROFILE = "<profile>"
-   ```
-
-3. Deploy the backend (builds the Lambda with esbuild, then `sam deploy`):
+1. Give the AWS tools credentials, any way they accept. For example:
 
    ```sh
-   pnpm run deploy:api
+   export AWS_PROFILE=<profile>      # a profile from aws login, SSO or aws configure
+   # or keys, such as a sandbox account's:
+   export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... AWS_SESSION_TOKEN=...
    ```
 
-4. Deploy the web app to Amplify Hosting. This is a manual deploy, with no Git connection: the script builds `web/` with the stack's outputs, zips `web/dist`, uploads it with `aws amplify create-deployment`, starts the job with `aws amplify start-deployment` and waits for it:
+   In PowerShell: `$env:AWS_PROFILE = "<profile>"` (or the three `$env:AWS_...` key variables).
+
+2. Deploy:
 
    ```sh
-   pnpm run deploy:web
+   bash scripts/deploy.sh           # macOS, Linux, Git Bash
+   .\scripts\deploy.ps1             # Windows PowerShell
    ```
 
-   It prints the live URL (`https://main.<app id>.amplifyapp.com`).
+   It checks the credentials, makes the push keys in SSM if they are missing, bundles the Lambda functions with esbuild, runs `sam build` and `sam deploy`, writes the stack's settings to `web/.env.production.local` (git-ignored), builds the web app and publishes it to Amplify Hosting as a manual deploy (no Git connection). It prints the live URL (`https://main.<app id>.amplifyapp.com`).
 
-To remove everything: `sam delete --stack-name heimdall` from `api/`.
+To publish only the web app again: `pnpm run deploy:web`.
+
+To remove everything: `sam delete --stack-name heimdall` from `api/`, then delete the two `/heimdall/push` parameters in SSM.
+
+The live hub follows API Gateway's limits: an idle connection closes after 10 minutes and any connection after 2 hours. The web app reconnects by itself.

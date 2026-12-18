@@ -6,8 +6,9 @@ Build blocks B1 to B6, then recording (B7) and submission (B8).
 | ----- | ---------------------------------------------------------- | ----------------------------------------- |
 | B1    | Project skeleton, sign-in and first deploy                 | Done, deploy pending                      |
 | B2    | Sound recognition and the whistle counter                  | Done, waiting on the laptop speaker check |
-| B3    | Ears and receivers, deploy route being switched to Amplify | Items 1, 2 and 4 done; item 3 held        |
+| B3    | Ears and receivers, deploy route being switched to Amplify | Done; item 3 built in B4b, not deployed   |
 | B4    | Push alerts, cooker mode end to end, single-device check   | Done                                      |
+| B4b   | Deploy-ready backend in SAM                                | Done, waiting on AWS credentials          |
 | B5    | Build block                                                | Not started                               |
 | B6    | Build block                                                | Not started                               |
 | B7    | Record the demo video                                      | Not started                               |
@@ -46,7 +47,7 @@ Prompt (agreed plan):
 
 Done when: `pnpm run check` passes, including a browser test where a clip played into the ear page shows an alert on the receiver page and the acknowledgement reaches both. Nothing pushed.
 
-Status: items 1, 2 and 4 are done and `pnpm run check` passes, including the browser tests through the local hub (a doorbell reaches two receivers and one's acknowledgement reaches the other; single-device mode; the whistle count and "cooker done"). Item 3 waits for the deploy route. To wrap the hub when deploying: `makeHub` in `api/src/hub.ts` needs a `HubStore` (`api/src/hub-store.ts`; DynamoDB version still to write), a send function (API Gateway's post-to-connection, or the chosen service's equivalent) and the user id from a verified Cognito token on connect. The web app reads the hub address from `VITE_HUB_URL` and sends the ID token as `?token=`.
+Status: items 1, 2 and 4 are done, and item 3 was built in B4b (below) and `pnpm run check` passes, including the browser tests through the local hub (a doorbell reaches two receivers and one's acknowledgement reaches the other; single-device mode; the whistle count and "cooker done"). Item 3 waits for the deploy route. To wrap the hub when deploying: `makeHub` in `api/src/hub.ts` needs a `HubStore` (`api/src/hub-store.ts`; DynamoDB version still to write), a send function (API Gateway's post-to-connection, or the chosen service's equivalent) and the user id from a verified Cognito token on connect. The web app reads the hub address from `VITE_HUB_URL` and sends the ID token as `?token=`.
 
 ## B4: push alerts, cooker mode end to end, single-device check
 
@@ -62,6 +63,22 @@ Done:
 - README: steps for an Android phone over USB (`adb reverse`, `pnpm run dev:phone`).
 
 Phone check passed (Android phone over USB): with the screen off, playing the doorbell clip to the laptop's Kitchen ear made the phone buzz with "Doorbell: Kitchen", the vibration followed the doorbell's pattern, and "Got it" showed as acknowledged on the laptop.
+
+## B4b: deploy-ready backend in SAM
+
+The AWS account is still blocked (support case open, decision at Sat 19 Dec 08:00). This block made the backend ready to deploy the moment any working credentials exist. Nothing was deployed.
+
+Done:
+
+- SAM template (`api/template.yaml`): a WebSocket API (`$connect`, `$disconnect`, `$default`, stage `live`) on one hub function, `POST /push-ack` on the HTTP API with no authorizer, a `byTime` local index on the existing table, and the push keys read from SSM under the `PushKeysPath` parameter (default `/heimdall/push`). Output `HubUrl`. Functions are bundled by `api/scripts/build.ts` and marked `SkipBuild`, so `sam build` uses the bundles.
+- `api/src/dynamo-hub-store.ts`: the DynamoDB `HubStore`, test-first. `api/tests/hub-store-contract.ts` holds the cases every store must pass; they run on the memory store and on DynamoDB Local in Docker (`amazon/dynamodb-local:3.3.2`, started and stopped by the test).
+- Lambda wrappers: `ws-handler.ts` (token check with aws-jwt-verify 5.2.1 on `$connect`; 401 for a bad token, 403 with no home yet), `apigw-send.ts` (post to connection; Gone means gone), `push-ack.ts` (shared with the local hub), `lambda-hub.ts` (builds the hub, reads the push keys from SSM once per container).
+- Deploy: `scripts/deploy.sh` and `scripts/deploy.ps1`. They check credentials (any source: a profile, keys in environment variables), make the push keys in SSM if missing (`api/scripts/push-keys-ssm.ts`), bundle, `sam build`, `sam deploy`, then `scripts/deploy-web.ts` writes `web/.env.production.local` from the outputs, builds and publishes to Amplify Hosting. Both scripts were run with no credentials and stop at the credentials check.
+- Checks: `pnpm run check` (40 shared, 85 api, 25 Playwright), `sam validate --lint` and `sam build` pass.
+
+Not checked until it runs on AWS: the token check against a real user pool, posting to connections, reading SSM, CORS on `/push-ack` from the Amplify origin, and whether SAM CLI accepts an `aws login` profile (if not, use keys in environment variables).
+
+Next, once credentials work: run the deploy script, then the B1 done check, the billing alarm, and a live check (ear on the laptop, receiver on the phone, push and "Got it").
 
 ## Next block: B5
 
