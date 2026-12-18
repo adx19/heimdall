@@ -10,7 +10,7 @@ Build blocks B1 to B6, then recording (B7) and submission (B8).
 | B4    | Push alerts, cooker mode end to end, single-device check   | Done                                       |
 | B4b   | Deploy-ready backend in SAM                                | Done, waiting on AWS credentials           |
 | B5    | Design, repeating alerts, phone setup, demo scenarios      | Done except the phone test (phone off USB) |
-| B6    | Build block                                                | Not started                                |
+| B6    | B6a: README for judges, submission checklist, video script | B6a done (18 Dec)                          |
 | B7    | Record the demo video                                      | Not started                                |
 | B8    | Write up and submit                                        | Not started                                |
 
@@ -122,11 +122,17 @@ Status (Fri 18 Dec, evening):
 - Item 1 done, test-first. `Repeater` interface in `api/src/hub.ts`; the hub's `repeat(homeId, alertId)` pushes again (same alert id, so the same notification tag; the service worker sets `renotify`) and alerts open pages again, or past one minute marks the alert missed (`missed: true`, a `missed` message to the home). A smoke alarm never gives up. Local hub: `timerRepeater` (`api/src/timer-repeater.ts`); `REPEAT_EVERY_MS` and `MISSED_AFTER_MS` can be shortened by environment for tests. AWS: a Standard Step Functions wait loop (`RepeatStateMachine`: Wait 15 s, invoke `RepeatFunction`, Choice "again") started per alert by `stepFunctionsRepeater`; picked over EventBridge Scheduler because one-time schedules run only to the minute. `sam validate --lint` and `sam build` pass; not deployed.
 - Item 2 done: `#/setup` (shares the receiver's connection). Install (uses the browser's install prompt when offered), notifications (Turn on alerts), Flash notifications and wake screen (ticked by hand, remembered). "Send a test alert" shows the full-screen alert here and pushes to this device's subscription only (hub message `test`; not stored).
 - Item 3 done. Font: Atkinson Hyperlegible Next (the Braille Institute's 2025 revision, variable weight 200 to 800, OFL 1.1), self-hosted from the `@fontsource-variable` package so the font files stay out of the repo. Tokens in `web/src/index.css`; `web/src/contrast.test.ts` checks every text pair against AA in both themes. Icons drawn for Heimdall (`web/src/icons.tsx`). The receiver remembers its name and that it was receiving (Zod-checked localStorage). The modern-web-guidance skill is not installed on this PC, so it could not be searched.
-- Item 4 written (`pnpm run test:phone`, `web/phone/`), not passed yet. First run (about 20:30): the phone dropped off USB during the test (`adb devices` empty afterwards) and the test hung until its 4-minute limit; it now has time limits on every phone request, checks the phone is still connected, and logs each step. Waiting for the phone to be reconnected. Cleanup line added.
+- Item 4 written (`pnpm run test:phone`, `web/phone/`), not passed yet. First run (about 20:30): the phone dropped off USB during the test (`adb devices` empty afterwards) and the test hung until its 4-minute limit; it now has time limits on every phone request, checks the phone is still connected, and logs each step. Cleanup line added. Runs on 18 Dec (22:28 to 23:02): Chrome on Android answers DevTools only while in front and refuses `/json/new`, so the test brings Chrome forward and opens its tab with `Target.createTarget`; it now checks the phone's notification vibration is on before starting. Last run: the phone joined, the doorbell was pushed and the "Doorbell: Kitchen" notification was posted with the screen off, but Android did not vibrate: Chrome's notification channel for `localhost:5173` has vibration off (`mVibrationEnabled=false`, not changed by the user). Android 8 and later use the channel's vibration, not the pattern in the notification. Not passed yet; to retry, turn on vibration for that site's notifications (Chrome, Notifications, localhost:5173), then `pnpm run test:phone`.
 - Review fixes from the screenshots: an alert now pulses towards white in both themes (it pulsed towards the dark page colour in dark mode), and while an alert is up nothing else is rendered (no header, no history, nothing to scroll) until Got it; the ear's model scores sit behind a collapsed Details toggle. `web/e2e/takeover.spec.ts` covers both themes. The hub browser tests now run one at a time: they share one home, and an alert now covers every receiver in it.
 - Item 5 done: `pnpm run demo` (5 scenarios, all pass, videos in `web/demo-output/`). `pnpm run screenshots` wrote `docs/screenshots/` (home, setup, receiver, ear, ear listening, and an alert per sound; phone and laptop; light and dark).
 - `pnpm run check` passes (40 shared, 31 web, 89 api, 29 Playwright, 19 DynamoDB Local).
 
-## Next block: B6
+## B6a: judges' README, submission checklist, video script (18 Dec, 23:00 to 23:20)
 
-(prompt to be added)
+- README: a "For judges" section at the top (problem, what it does, privacy, how it works on AWS with a diagram, where to look in the code, how it is tested, limits) and three screenshots.
+- `docs/submission.md`: the event's requirements as a checklist, the steps before recording, and the facts the form needs (the writeup itself goes on the form).
+- `docs/video-script.md`: a 2:50 script with times, screens, narration as burned-in captions, and recording notes; it ends on the AWS console.
+
+## Next
+
+Deploy (when AWS access works), the live check, the phone test with site vibration on, then B7 (recording) and B8 (submission).
