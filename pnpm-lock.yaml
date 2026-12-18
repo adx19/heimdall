@@ -183,7 +183,13 @@ settings:
 
 catalogs:
   default:
+    '@aws-sdk/client-apigatewaymanagementapi':
+      specifier: 3.1192.0
+      version: 3.1192.0
     '@aws-sdk/client-dynamodb':
+      specifier: 3.1192.0
+      version: 3.1192.0
+    '@aws-sdk/client-ssm':
       specifier: 3.1192.0
       version: 3.1192.0
     '@aws-sdk/lib-dynamodb':
@@ -216,6 +222,9 @@ catalogs:
     aws-amplify:
       specifier: 6.22.3
       version: 6.22.3
+    aws-jwt-verify:
+      specifier: 5.2.1
+      version: 5.2.1
     esbuild:
       specifier: 0.28.2
       version: 0.28.2
@@ -272,7 +281,13 @@ importers:
 
   api:
     dependencies:
+      '@aws-sdk/client-apigatewaymanagementapi':
+        specifier: 'catalog:'
+        version: 3.1192.0
       '@aws-sdk/client-dynamodb':
+        specifier: 'catalog:'
+        version: 3.1192.0
+      '@aws-sdk/client-ssm':
         specifier: 'catalog:'
         version: 3.1192.0
       '@aws-sdk/lib-dynamodb':
@@ -281,6 +296,9 @@ importers:
       '@heimdall/shared':
         specifier: workspace:*
         version: link:../shared
+      aws-jwt-verify:
+        specifier: 'catalog:'
+        version: 5.2.1
       web-push:
         specifier: 'catalog:'
         version: 4.0.0
@@ -432,6 +450,10 @@ packages:
   '@aws-crypto/util@5.2.0':
     resolution: {integrity: sha512-4RkU9EsI6ZpBve5fseQlGNUWKMa1RLPQ1dnjnQoe07ldfIzcsGb5hC5W0Dm7u423KWzawlrpbjXBrXCEv9zazQ==}
 
+  '@aws-sdk/client-apigatewaymanagementapi@3.1192.0':
+    resolution: {integrity: sha512-kwCDZBq7/D3m8GhyTHmZEzNezKp7wNPjX4nre4mMN8DHir0BPsZ1KpBwXwYmHIKR4/DibtHhlwsG21Vh7dFYGA==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/client-dynamodb@3.1192.0':
     resolution: {integrity: sha512-qcyOuWHULl/t1u0ekLQWNYQBGnx/Fe2na7/wyrI6BlXV9RWF8690CF5SQTbUtj18gPoiJrmCsOQhEAMBjywOFQ==}
     engines: {node: '>=20.0.0'}
@@ -446,6 +468,10 @@ packages:
 
   '@aws-sdk/client-personalize-events@3.1191.0':
     resolution: {integrity: sha512-BWGdVbL+laOGxrRzYtOegVv5P5RwWKvRypmKe7ubqPQ5tBTNTpQMKvWjHpWbbaFNzV5irZSoBuHwhk8Oqb+IFQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-ssm@3.1192.0':
+    resolution: {integrity: sha512-uIUnun0EgcrWulwC5y6YbQlGgAtm2MITo0Vu1/Cswb4yy3YOfJpbfHEO9d/iw2c/FpJR6CnQUyWL77c+vLyWJw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.982.1':
@@ -1503,6 +1529,10 @@ packages:
   aws-amplify@6.22.3:
     resolution: {integrity: sha512-K81Es5+LEtc+Og3+0KWd1CH9GPX0boNlBpBzjwhFVZ03ByKdfQrGzd2EjjAJ/286zOjYdB6R7SJGZJiRKlMVZQ==}
 
+  aws-jwt-verify@5.2.1:
+    resolution: {integrity: sha512-J+buA4M+qvQDk58WXFBLkDodkEX3DDL1ac5XFQPW3opxAsaLXYu5hYnlSHsaBRDBUXBAn695kE/cw/mdyJKwJg==}
+    engines: {node: '>=18.0.0'}
+
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
@@ -2116,6 +2146,17 @@ snapshots:
       '@smithy/util-utf8': 2.3.0
       tslib: 2.9.1
 
+  '@aws-sdk/client-apigatewaymanagementapi@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/client-dynamodb@3.1192.0':
     dependencies:
       '@aws-sdk/core': 3.982.1
@@ -2152,6 +2193,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-personalize-events@3.1191.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-ssm@3.1192.0':
     dependencies:
       '@aws-sdk/core': 3.982.1
       '@aws-sdk/credential-provider-node': 3.973.1
@@ -2956,6 +3008,8 @@ snapshots:
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@aws-amplify/react-native'
+
+  aws-jwt-verify@5.2.1: {}
 
   base64-js@1.5.1: {}
 

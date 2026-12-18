@@ -6,14 +6,17 @@
   "scripts": {
     "test": "vp test run",
     "build": "node scripts/build.ts",
-    "deploy": "pnpm run build && SAM_CLI_TELEMETRY=0 sam deploy",
     "hub": "node --env-file-if-exists=.env scripts/local-hub.ts",
-    "push-keys": "node scripts/push-keys.ts"
+    "push-keys": "node scripts/push-keys.ts",
+    "push-keys:ssm": "node scripts/push-keys-ssm.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "catalog:",
     "@aws-sdk/client-dynamodb": "catalog:",
+    "@aws-sdk/client-ssm": "catalog:",
     "@aws-sdk/lib-dynamodb": "catalog:",
     "@heimdall/shared": "workspace:*",
+    "aws-jwt-verify": "catalog:",
     "web-push": "catalog:",
     "zod": "catalog:"
   },
