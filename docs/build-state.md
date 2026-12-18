@@ -7,7 +7,7 @@ Build blocks B1 to B6, then recording (B7) and submission (B8).
 | B1    | Project skeleton, sign-in and first deploy                 | Done, deploy pending                      |
 | B2    | Sound recognition and the whistle counter                  | Done, waiting on the laptop speaker check |
 | B3    | Ears and receivers, deploy route being switched to Amplify | Items 1, 2 and 4 done; item 3 held        |
-| B4    | Build block                                                | Not started                               |
+| B4    | Push alerts, cooker mode end to end, single-device check   | Done, waiting on the phone check          |
 | B5    | Build block                                                | Not started                               |
 | B6    | Build block                                                | Not started                               |
 | B7    | Record the demo video                                      | Not started                               |
@@ -47,3 +47,22 @@ Prompt (agreed plan):
 Done when: `pnpm run check` passes, including a browser test where a clip played into the ear page shows an alert on the receiver page and the acknowledgement reaches both. Nothing pushed.
 
 Status: items 1, 2 and 4 are done and `pnpm run check` passes, including the browser tests through the local hub (a doorbell reaches two receivers and one's acknowledgement reaches the other; single-device mode; the whistle count and "cooker done"). Item 3 waits for the deploy route. To wrap the hub when deploying: `makeHub` in `api/src/hub.ts` needs a `HubStore` (`api/src/hub-store.ts`; DynamoDB version still to write), a send function (API Gateway's post-to-connection, or the chosen service's equivalent) and the user id from a verified Cognito token on connect. The web app reads the hub address from `VITE_HUB_URL` and sends the ID token as `?token=`.
+
+## B4: push alerts, cooker mode end to end, single-device check
+
+AWS is still blocked (account activation case open with AWS Support), so everything runs against the local hub. New server code sits behind small interfaces: storage (`HubStore`, now with push subscriptions) and the `Notifier` (`api/src/notifier.ts`, with web-push 4.0.0 behind it in `api/src/web-push-notifier.ts`).
+
+Done:
+
+- Installable app: `web/public/manifest.webmanifest` (192, 512 and maskable 512 placeholder icons) and the service worker `web/public/sw.js`.
+- Push keys made locally with `pnpm run push-keys`: the private key only in `api/.env` (git-ignored), the public key in `web/.env.local`.
+- "Turn on alerts" on the receiver page, and on the ear in single-device mode; permission is asked only after the tap. The subscription is stored through the hub's storage.
+- Each new alert is pushed to every subscribed device in the home, never another home, never for a merged repeat; 404 and 410 remove the subscription. Notification title names the sound and room, with a vibration pattern per sound and a "Got it" action that acknowledges through the hub (`POST /push-ack` with the subscription's endpoint). Tapping opens the receiver page. Cooker mode pushes once at the target.
+- Tests: push routing unit tests with a fake sender; the web-push sender's 404 and 410 handling; browser tests for the manifest and service worker, subscribing, a recorded push and the "Got it" acknowledgement, and single-device subscribing. Headless Chromium refuses to show notifications, so showing them is checked on the phone.
+- README: steps for an Android phone over USB (`adb reverse`, `pnpm run dev:phone`).
+
+Waiting on the user: the phone check (screen off, doorbell clip to the laptop's Kitchen ear: the phone buzzes with "Doorbell: Kitchen", and "Got it" shows as acknowledged on the laptop), and whether Android Chrome honours the per-sound vibration pattern.
+
+## Next block: B5
+
+(prompt to be added)
