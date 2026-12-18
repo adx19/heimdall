@@ -6,7 +6,7 @@ Build blocks B1 to B6, then recording (B7) and submission (B8).
 | ----- | ---------------------------------------------------------- | ----------------------------------------- |
 | B1    | Project skeleton, sign-in and first deploy                 | Done, deploy pending                      |
 | B2    | Sound recognition and the whistle counter                  | Done, waiting on the laptop speaker check |
-| B3    | Ears and receivers, deploy route being switched to Amplify | In progress                               |
+| B3    | Ears and receivers, deploy route being switched to Amplify | Items 1, 2 and 4 done; item 3 held        |
 | B4    | Build block                                                | Not started                               |
 | B5    | Build block                                                | Not started                               |
 | B6    | Build block                                                | Not started                               |
@@ -45,3 +45,5 @@ Prompt (agreed plan):
 5. Left for B4: Web Push, and the check of vibration patterns on Android.
 
 Done when: `pnpm run check` passes, including a browser test where a clip played into the ear page shows an alert on the receiver page and the acknowledgement reaches both. Nothing pushed.
+
+Status: items 1, 2 and 4 are done and `pnpm run check` passes, including the browser tests through the local hub (a doorbell reaches two receivers and one's acknowledgement reaches the other; single-device mode; the whistle count and "cooker done"). Item 3 waits for the deploy route. To wrap the hub when deploying: `makeHub` in `api/src/hub.ts` needs a `HubStore` (`api/src/hub-store.ts`; DynamoDB version still to write), a send function (API Gateway's post-to-connection, or the chosen service's equivalent) and the user id from a verified Cognito token on connect. The web app reads the hub address from `VITE_HUB_URL` and sends the ID token as `?token=`.
