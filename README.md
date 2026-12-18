@@ -20,7 +20,7 @@ Built solo for Winter Hacks (WeMakeDevs x AWS Builder Center, December 2026), Op
 **What Heimdall does.**
 
 - **Ears:** a spare device left in a room, on its charger, with the Heimdall page open. It listens and recognises four sounds: doorbell, smoke alarm, baby crying, and a pressure cooker whistle.
-- **Receivers:** the person's own phone, and a family member's. When an ear hears something, every receiver in the home is alerted with a push notification, a vibration pattern for that sound, and the whole screen flashing in the sound's colour.
+- **Receivers:** the person's own phone, and a family member's. When an ear hears something, every receiver in the home is alerted with a push notification that vibrates the phone, and the whole screen flashing in the sound's colour. An open receiver page also vibrates in a pattern of its own for each sound.
 - **Never relies on sound:** each sound has its own colour, icon and word: doorbell blue, smoke alarm red, baby crying purple, cooker orange.
 - **Alerts that are not missed:**
   - An alert repeats every 15 seconds until someone taps **Got it**. That one tap acknowledges it for everyone in the home.
@@ -70,7 +70,7 @@ Everything is one AWS SAM template (`api/template.yaml`), deployed with one scri
 
 - A web page cannot listen in the background, so an ear's page has to stay open, ideally on a charger.
 - The four sounds come from a general-purpose model. A noisy kitchen may need its thresholds tuned.
-- Android uses the notification channel's vibration setting, not the pattern sent with each alert. If vibration is off for the site's notifications in Chrome, the phone shows the alert without vibrating; the open page still vibrates.
+- Android vibrates a push notification with its own default pattern, not the per-sound pattern sent with it, and only when vibration is on for the site's notifications (Android Settings, Apps, Chrome, Notifications, the site). The notification names the sound, and an open receiver page vibrates in the sound's own pattern.
 - Every device of a home signs in with the same account; there are no invitations yet.
 
 Screens in light and dark, on a phone and a laptop, are in [docs/screenshots](docs/screenshots).
