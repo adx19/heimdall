@@ -7,12 +7,14 @@
     "test": "vp test run",
     "build": "node scripts/build.ts",
     "deploy": "pnpm run build && SAM_CLI_TELEMETRY=0 sam deploy",
-    "hub": "node scripts/local-hub.ts"
+    "hub": "node --env-file-if-exists=.env scripts/local-hub.ts",
+    "push-keys": "node scripts/push-keys.ts"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "catalog:",
     "@aws-sdk/lib-dynamodb": "catalog:",
     "@heimdall/shared": "workspace:*",
+    "web-push": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
