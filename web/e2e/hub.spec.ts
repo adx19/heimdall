@@ -1,44 +1,7 @@
-import { join } from "node:path";
-import { chromium, expect, test, type Browser, type Page } from "@playwright/test";
-
+import { expect, test } from "@playwright/test";
+import { alertItem, startEar, startReceiver } from "./devices.ts";
 // Ears and receivers through the local hub. Each test uses a different clip, because the hub
 // keeps one home in memory and the same sound within a few seconds gives only one alert.
-
-const CLIPS = join(import.meta.dirname, "..", "..", "fixtures", "clips");
-
-async function startEar(
-  baseURL: string | undefined,
-  clip: string,
-  room: string,
-  alertHere = false,
-): Promise<{ browser: Browser; ear: Page; errors: string[] }> {
-  const browser = await chromium.launch({
-    args: [
-      "--use-fake-device-for-media-stream",
-      "--use-fake-ui-for-media-stream",
-      `--use-file-for-fake-audio-capture=${join(CLIPS, `${clip}.wav`)}%noloop`,
-    ],
-  });
-  const ear = await (await browser.newContext({ baseURL, permissions: ["microphone"] })).newPage();
-  const errors: string[] = [];
-  ear.on("pageerror", (err) => errors.push(err.message));
-  await ear.goto("/#/ear");
-  await ear.getByLabel("Room").fill(room);
-  if (alertHere) await ear.getByLabel("Also alert on this device").check();
-  await ear.getByRole("button", { name: "Start listening" }).click();
-  await expect(ear.getByText("Connected to your home")).toBeVisible({ timeout: 30_000 });
-  return { browser, ear, errors };
-}
-
-async function startReceiver(page: Page, name: string) {
-  await page.goto("/#/receiver");
-  await page.getByLabel("This device's name").fill(name);
-  await page.getByRole("button", { name: "Start receiving" }).click();
-  await expect(page.getByText("Connected to your home")).toBeVisible();
-}
-
-const alertItem = (page: Page, text: string) =>
-  page.getByRole("list", { name: "Alerts" }).getByRole("listitem").filter({ hasText: text });
 
 test("an ear's doorbell alerts every receiver, and an acknowledgement reaches both", async ({
   context,
