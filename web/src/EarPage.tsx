@@ -9,7 +9,7 @@ import {
 } from "@heimdall/shared";
 import { useEffect, useRef, useState } from "react";
 import { startListening, type Listener } from "./listen.ts";
-import { Alerts, Flash, HubStatusLine, useHub } from "./receiving.tsx";
+import { Alerts, Flash, HubStatusLine, PushSwitch, useHub } from "./receiving.tsx";
 
 type LoggedEvent = EarEvent & { at: Date };
 
@@ -145,7 +145,12 @@ export function EarPage() {
         </p>
       )}
       {status !== "idle" && hub.configured && <HubStatusLine hub={hub} />}
-      {alertHere && status !== "idle" && <Alerts hub={hub} />}
+      {alertHere && status !== "idle" && (
+        <>
+          <PushSwitch hub={hub} />
+          <Alerts hub={hub} />
+        </>
+      )}
       <p aria-live="polite">
         Whistles: <output name="whistleCount">{whistles}</output> of {target}
       </p>

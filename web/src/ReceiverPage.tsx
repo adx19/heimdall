@@ -1,6 +1,6 @@
 import { DEVICE_NAME_MAX } from "@heimdall/shared";
 import { useState } from "react";
-import { Alerts, Flash, HubStatusLine, useHub } from "./receiving.tsx";
+import { Alerts, Flash, HubStatusLine, PushSwitch, useHub } from "./receiving.tsx";
 
 export function ReceiverPage() {
   const [device, setDevice] = useState("My phone");
@@ -42,6 +42,7 @@ export function ReceiverPage() {
         </button>
       )}
       <HubStatusLine hub={hub} />
+      {receiving && <PushSwitch hub={hub} />}
       <Alerts hub={hub} />
     </section>
   );
