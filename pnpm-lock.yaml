@@ -189,6 +189,9 @@ catalogs:
     '@aws-sdk/client-dynamodb':
       specifier: 3.1192.0
       version: 3.1192.0
+    '@aws-sdk/client-sfn':
+      specifier: 3.1192.0
+      version: 3.1192.0
     '@aws-sdk/client-ssm':
       specifier: 3.1192.0
       version: 3.1192.0
@@ -285,6 +288,9 @@ importers:
         specifier: 'catalog:'
         version: 3.1192.0
       '@aws-sdk/client-dynamodb':
+        specifier: 'catalog:'
+        version: 3.1192.0
+      '@aws-sdk/client-sfn':
         specifier: 'catalog:'
         version: 3.1192.0
       '@aws-sdk/client-ssm':
@@ -468,6 +474,10 @@ packages:
 
   '@aws-sdk/client-personalize-events@3.1191.0':
     resolution: {integrity: sha512-BWGdVbL+laOGxrRzYtOegVv5P5RwWKvRypmKe7ubqPQ5tBTNTpQMKvWjHpWbbaFNzV5irZSoBuHwhk8Oqb+IFQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-sfn@3.1192.0':
+    resolution: {integrity: sha512-YWfdKWKDDcvZpjX8FQAFCKf1qbX26IyqzKQj3L8KNyMYWjOKsHR2H0QQTl2MnNc1A7V6rjNZF3cSkMEXYaAi3A==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-ssm@3.1192.0':
@@ -2193,6 +2203,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-personalize-events@3.1191.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-sfn@3.1192.0':
     dependencies:
       '@aws-sdk/core': 3.982.1
       '@aws-sdk/credential-provider-node': 3.973.1

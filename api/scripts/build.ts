@@ -5,6 +5,7 @@ await build({
     "homes/index": "src/index.ts",
     "ws/index": "src/ws-lambda.ts",
     "push-ack/index": "src/push-ack-lambda.ts",
+    "repeat/index": "src/repeat-lambda.ts",
   },
   outdir: "dist",
   outExtension: { ".js": ".mjs" },

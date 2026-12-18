@@ -14,6 +14,7 @@
   "dependencies": {
     "@aws-sdk/client-apigatewaymanagementapi": "catalog:",
     "@aws-sdk/client-dynamodb": "catalog:",
+    "@aws-sdk/client-sfn": "catalog:",
     "@aws-sdk/client-ssm": "catalog:",
     "@aws-sdk/lib-dynamodb": "catalog:",
     "@heimdall/shared": "workspace:*",

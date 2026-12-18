@@ -216,9 +216,12 @@ Resources:
           PUSH_KEYS_PATH: !Ref PushKeysPath
           VAPID_SUBJECT: !Ref VapidSubject
           ACK_URL: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/push-ack"
+          REPEAT_STATE_MACHINE_ARN: !Ref RepeatStateMachine
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref Table
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt RepeatStateMachine.Name
         - Statement:
             - Effect: Allow
               Action: execute-api:ManageConnections
@@ -267,6 +270,86 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${PushAckFunction}"
       RetentionInDays: 14
+
+  # One round of an unacknowledged alert: push it again, or mark it missed. Answers again or stop.
+  RepeatFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      SkipBuild: true # bundled by scripts/build.ts
+    Properties:
+      CodeUri: dist/repeat/
+      Handler: index.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          HUB_ENDPOINT: !Sub "https://${HubApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/live"
+          PUSH_KEYS_PATH: !Ref PushKeysPath
+          VAPID_SUBJECT: !Ref VapidSubject
+          ACK_URL: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/push-ack"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HubApi}/live/POST/@connections/*"
+            - Effect: Allow
+              Action: ssm:GetParameters
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${PushKeysPath}/*"
+
+  RepeatFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${RepeatFunction}"
+      RetentionInDays: 14
+
+  # Repeats an alert until it is acknowledged: wait 15 s, run RepeatFunction, again while it says so.
+  # A failed round is not the end (a smoke alarm must keep repeating); the day limit is.
+  RepeatStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref RepeatFunction
+      DefinitionSubstitutions:
+        RepeatFunctionArn: !GetAtt RepeatFunction.Arn
+      Definition:
+        Comment: Repeat an alert every 15 seconds until the hub says stop.
+        TimeoutSeconds: 86400
+        StartAt: Wait
+        States:
+          Wait:
+            Type: Wait
+            Seconds: 15
+            Next: Repeat
+          Repeat:
+            Type: Task
+            Resource: arn:aws:states:::lambda:invoke
+            Parameters:
+              FunctionName: ${RepeatFunctionArn}
+              Payload.$: $
+            ResultSelector:
+              answer.$: $.Payload
+            ResultPath: $.round
+            Retry:
+              - ErrorEquals: [Lambda.ServiceException, Lambda.TooManyRequestsException]
+                IntervalSeconds: 1
+                MaxAttempts: 2
+            Catch:
+              - ErrorEquals: [States.ALL]
+                ResultPath: $.round
+                Next: Wait
+            Next: Again
+          Again:
+            Type: Choice
+            Choices:
+              - Variable: $.round.answer
+                StringEquals: again
+                Next: Wait
+            Default: Done
+          Done:
+            Type: Succeed
 
 Outputs:
   Region:

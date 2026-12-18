@@ -3,6 +3,8 @@ import { describe, expect, test, vi } from "vite-plus/test";
 import { apiGatewaySend } from "../src/apigw-send.ts";
 import type { makeHub } from "../src/hub.ts";
 import { makePushAckHandler } from "../src/push-ack.ts";
+import { makeRepeatHandler, stepFunctionsRepeater } from "../src/sfn-repeater.ts";
+import type { StartExecutionCommand } from "@aws-sdk/client-sfn";
 import { makeWsHandler } from "../src/ws-handler.ts";
 
 type Hub = ReturnType<typeof makeHub>;
@@ -15,8 +17,32 @@ function fakeHub(connectOk = true) {
     disconnect: vi.fn(async () => {}),
     receive: vi.fn(async () => {}),
     ackFromPush: vi.fn(async (_endpoint: string, alertId: string) => alertId === "known"),
+    repeat: vi.fn(async () => "again" as const),
   } satisfies Hub;
 }
+
+describe("repeating on AWS", () => {
+  test("each alert starts one Step Functions execution, named after it", async () => {
+    const send = vi.fn(async (_command: StartExecutionCommand) => ({}));
+    const repeater = stepFunctionsRepeater({ send } as never, "arn:aws:states:x:1:stateMachine:r");
+    await repeater.start("home-1", "alert-1");
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0]![0].input).toEqual({
+      stateMachineArn: "arn:aws:states:x:1:stateMachine:r",
+      name: "alert-1",
+      input: JSON.stringify({ homeId: "home-1", alertId: "alert-1" }),
+    });
+  });
+
+  test("the repeat function runs one round and returns its answer; bad input stops", async () => {
+    const hub = fakeHub();
+    const handle = makeRepeatHandler(hub);
+    expect(await handle({ homeId: "home-1", alertId: "alert-1" })).toBe("again");
+    expect(hub.repeat).toHaveBeenCalledWith("home-1", "alert-1");
+    expect(await handle({ homeId: "home-1" })).toBe("stop");
+    expect(hub.repeat).toHaveBeenCalledOnce();
+  });
+});
 
 const ws = (routeKey: string, extra: Record<string, unknown> = {}) => ({
   requestContext: { routeKey, connectionId: "conn-1" },

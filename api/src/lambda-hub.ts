@@ -1,17 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { ApiGatewayManagementApiClient } from "@aws-sdk/client-apigatewaymanagementapi";
+import { SFNClient } from "@aws-sdk/client-sfn";
 import { GetParametersCommand, SSMClient } from "@aws-sdk/client-ssm";
 import { z } from "zod";
 import { apiGatewaySend } from "./apigw-send.ts";
 import { dynamoHubStore } from "./dynamo-hub-store.ts";
 import { dynamoStore } from "./dynamo-store.ts";
 import { makeHub } from "./hub.ts";
+import { stepFunctionsRepeater } from "./sfn-repeater.ts";
 import { webPushNotifier } from "./web-push-notifier.ts";
 
 const Env = z.object({
   TABLE_NAME: z.string().min(1),
   /** The WebSocket API's connection endpoint: https://<api id>.execute-api.<region>.amazonaws.com/<stage> */
   HUB_ENDPOINT: z.url(),
+  /** The repeat loop. Set only where new alerts are made (the hub function). */
+  REPEAT_STATE_MACHINE_ARN: z.string().startsWith("arn:").optional(),
 });
 
 const PushEnv = z.object({
@@ -61,5 +65,8 @@ export async function lambdaHub(options: { push: boolean }) {
     now: () => new Date(),
     newId: () => randomUUID(),
     push: options.push ? await pushFromSsm() : undefined,
+    repeater: env.REPEAT_STATE_MACHINE_ARN
+      ? stepFunctionsRepeater(new SFNClient({}), env.REPEAT_STATE_MACHINE_ARN)
+      : undefined,
   });
 }
