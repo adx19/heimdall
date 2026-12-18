@@ -12,6 +12,9 @@
     "hub": "pnpm --filter api run hub",
     "push-keys": "pnpm --filter api run push-keys",
     "browsers": "pnpm --filter web run browsers",
+    "test:phone": "pnpm --filter web run test:phone",
+    "demo": "pnpm --filter web run demo",
+    "screenshots": "pnpm --filter web run screenshots",
     "deploy:web": "node scripts/deploy-web.ts"
   },
   "devDependencies": {

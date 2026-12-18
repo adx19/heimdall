@@ -11,6 +11,7 @@
     "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
     "browsers": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium firefox webkit",
     "demo": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test -c playwright.demo.config.ts --project demo",
+    "test:phone": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test -c playwright.phone.config.ts",
     "screenshots": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test -c playwright.demo.config.ts --project screenshots"
   },
   "dependencies": {
