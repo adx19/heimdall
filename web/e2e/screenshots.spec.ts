@@ -121,6 +121,8 @@ test("screenshots", async ({ browser, baseURL }) => {
   await phone.waitForTimeout(Math.max(0, missedBy - Date.now()));
   for (const { page } of both) {
     await page.reload();
+    // The listening ears' doorbell may still be waiting: it covers the page until it is missed.
+    await expect(takeover(page)).toHaveCount(0, { timeout: 75_000 });
     await expect(page.getByRole("list", { name: "Alerts" })).toContainText("Missed");
   }
   await shoot(both, "receiver", true);
