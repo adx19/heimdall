@@ -42,6 +42,16 @@ export function disconnectPorts(ports: number[]) {
   }
 }
 
+/** Logs a step of the phone test with the time, so a failure shows where it stopped. */
+export function step(what: string) {
+  console.log(`${new Date().toLocaleTimeString([], { hour12: false })} ${what}`);
+}
+
+/** Fails at once if the phone has dropped off USB. */
+export function stillConnected() {
+  if (adb("get-state") !== "device") throw new Error("The phone is no longer connected over USB.");
+}
+
 export const screenOff = () => adb("shell", "input", "keyevent", "KEYCODE_SLEEP");
 export const screenOn = () => adb("shell", "input", "keyevent", "KEYCODE_WAKEUP");
 
@@ -106,14 +116,21 @@ export class PhoneTab {
   static async open(url: string): Promise<PhoneTab> {
     const response = await fetch(
       `http://localhost:${DEVTOOLS_PORT}/json/new?${encodeURIComponent(url)}`,
-      { method: "PUT" },
+      { method: "PUT", signal: AbortSignal.timeout(10_000) },
     );
     if (!response.ok)
       throw new Error(`Chrome on the phone did not open a tab (${response.status}).`);
     const target = (await response.json()) as { id: string; webSocketDebuggerUrl: string };
     const socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
-      socket.onopen = resolve;
+      const timer = setTimeout(
+        () => reject(new Error("Attaching to the phone's tab timed out.")),
+        10_000,
+      );
+      socket.onopen = () => {
+        clearTimeout(timer);
+        resolve(undefined);
+      };
       socket.onerror = () => reject(new Error("Could not attach to the phone's tab."));
     });
     return new PhoneTab(target.id, socket);
@@ -176,6 +193,8 @@ export class PhoneTab {
 
   async close() {
     this.socket.close();
-    await fetch(`http://localhost:${DEVTOOLS_PORT}/json/close/${this.id}`).catch(() => {});
+    await fetch(`http://localhost:${DEVTOOLS_PORT}/json/close/${this.id}`, {
+      signal: AbortSignal.timeout(5_000),
+    }).catch(() => {});
   }
 }

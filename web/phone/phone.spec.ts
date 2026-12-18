@@ -11,6 +11,8 @@ import {
   phoneTime,
   screenOff,
   screenOn,
+  step,
+  stillConnected,
 } from "./phone.ts";
 
 // The real thing on an Android phone over USB (`pnpm run test:phone`): the laptop is the
@@ -46,10 +48,12 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
   baseURL,
 }) => {
   test.setTimeout(240_000);
+  step("Linking ports over adb and opening a Heimdall tab in the phone's Chrome");
   connectPorts([WEB, HUB]);
   const phone = await PhoneTab.open(`http://localhost:${WEB}/#/receiver`);
   let ear: Awaited<ReturnType<typeof startEar>> | undefined;
   try {
+    step("Phone tab open; joining as a receiver");
     // The phone receives (it remembers its name), and its push subscription reaches the hub.
     await phone.waitForText("Receiver");
     if (await phone.click("Start receiving")) await phone.waitForText("Connected to your home");
@@ -65,11 +69,14 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
       'JSON.parse(localStorage.getItem("heimdall.receiver") ?? "{}").device',
     );
 
+    step("Phone receiving with alerts on; starting the laptop receiver, then screen off");
     await startReceiver(page, "Laptop");
     screenOff();
     await page.waitForTimeout(3_000);
     const since = phoneTime();
 
+    stillConnected();
+    step("Screen off; playing the doorbell into the laptop ear");
     // The laptop hears the doorbell.
     ear = await startEar(baseURL, "doorbell", "Kitchen");
     const first = await until(
@@ -80,6 +87,7 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
     expect(first.result).toBe("sent");
     const alertId = first.payload.alertId;
 
+    step("Pushed; checking the notification and the vibration on the phone");
     // The phone posted the notification and ran the doorbell's vibration, screen off.
     await until("the notification on the phone", () => notificationsFor(alertId) > 0, 20_000);
     const doorbell = [...VIBRATION.doorbell];
@@ -89,6 +97,7 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
       );
     await until("the doorbell vibration", () => vibrated().length >= 1, 20_000);
 
+    step("Seen; waiting for two repeats");
     // Nobody acknowledges: it is pushed again every 15 s and the phone vibrates again.
     await until(
       "two repeats",
@@ -99,6 +108,8 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
     await until("a repeated vibration", () => vibrated().length >= 2, 20_000);
     expect(notificationsFor(alertId)).toBeGreaterThan(0);
 
+    stillConnected();
+    step("Repeated; waking the screen and pressing Got it on the phone");
     // Acknowledge on the phone; the laptop shows it, and the repeats stop.
     screenOn();
     await phone.waitForText("Got it");
@@ -110,6 +121,7 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
     await expect(takeover(page)).toHaveCount(0);
     await phone.waitForText("Acknowledged by");
     await phone.screenshot("phone-acknowledged");
+    step("Acknowledged; checking the repeats stop");
     const sent = (await pushesTo(endpoint)).filter((p) => p.payload.alertId === alertId).length;
     await page.waitForTimeout(20_000); // longer than one repeat
     expect((await pushesTo(endpoint)).filter((p) => p.payload.alertId === alertId)).toHaveLength(
