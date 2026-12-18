@@ -9,8 +9,9 @@ import {
   notificationsFor,
   patternOf,
   phoneTime,
+  chromeToFront,
+  notificationVibrationOff,
   screenOff,
-  screenOn,
   step,
   stillConnected,
 } from "./phone.ts";
@@ -48,8 +49,13 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
   baseURL,
 }) => {
   test.setTimeout(240_000);
+  if (notificationVibrationOff())
+    throw new Error(
+      "Vibration for notifications is off on the phone (Settings, Sound and vibration). Turn it on, then run again.",
+    );
   step("Linking ports over adb and opening a Heimdall tab in the phone's Chrome");
   connectPorts([WEB, HUB]);
+  await chromeToFront();
   const phone = await PhoneTab.open(`http://localhost:${WEB}/#/receiver`);
   let ear: Awaited<ReturnType<typeof startEar>> | undefined;
   try {
@@ -111,7 +117,7 @@ test("a doorbell reaches the phone with its screen off, repeats until acknowledg
     stillConnected();
     step("Repeated; waking the screen and pressing Got it on the phone");
     // Acknowledge on the phone; the laptop shows it, and the repeats stop.
-    screenOn();
+    await chromeToFront();
     await phone.waitForText("Got it");
     await phone.screenshot("phone-alert");
     expect(await phone.click("Got it")).toBe(true);

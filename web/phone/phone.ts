@@ -52,6 +52,20 @@ export function stillConnected() {
   if (adb("get-state") !== "device") throw new Error("The phone is no longer connected over USB.");
 }
 
+/** Reads (never changes) the phone's notification vibration strength; 0 means it is off. */
+export const notificationVibrationOff = () =>
+  adb("shell", "settings", "get", "system", "notification_vibration_intensity") === "0";
+
+/**
+ * Wakes the screen and brings Chrome to the front. Android freezes apps in the background, and a
+ * frozen Chrome does not answer on its DevTools socket.
+ */
+export async function chromeToFront() {
+  adb("shell", "input", "keyevent", "KEYCODE_WAKEUP");
+  adb("shell", "am", "start", "-n", "com.android.chrome/com.google.android.apps.chrome.Main");
+  await new Promise((r) => setTimeout(r, 3_000));
+}
+
 export const screenOff = () => adb("shell", "input", "keyevent", "KEYCODE_SLEEP");
 export const screenOn = () => adb("shell", "input", "keyevent", "KEYCODE_WAKEUP");
 
@@ -91,6 +105,23 @@ export function patternOf(played: string): number[] {
   return steps.map((s) => s.ms);
 }
 
+/** Opens a DevTools WebSocket, within 10 s. */
+async function connect(address: string): Promise<WebSocket> {
+  const socket = new WebSocket(address);
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error("Attaching to Chrome on the phone timed out.")),
+      10_000,
+    );
+    socket.onopen = () => {
+      clearTimeout(timer);
+      resolve(undefined);
+    };
+    socket.onerror = () => reject(new Error("Could not attach to Chrome on the phone."));
+  });
+  return socket;
+}
+
 /** One tab in the phone's Chrome, opened by the test and driven through DevTools. */
 export class PhoneTab {
   private next = 0;
@@ -113,27 +144,33 @@ export class PhoneTab {
     };
   }
 
+  /**
+   * Opens `url` in a new tab and attaches to that tab only. Chrome on Android refuses /json/new
+   * ("Could not create new page"), so the tab is made with Target.createTarget.
+   */
   static async open(url: string): Promise<PhoneTab> {
-    const response = await fetch(
-      `http://localhost:${DEVTOOLS_PORT}/json/new?${encodeURIComponent(url)}`,
-      { method: "PUT", signal: AbortSignal.timeout(10_000) },
-    );
-    if (!response.ok)
-      throw new Error(`Chrome on the phone did not open a tab (${response.status}).`);
-    const target = (await response.json()) as { id: string; webSocketDebuggerUrl: string };
-    const socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((resolve, reject) => {
+    const version = (await (
+      await fetch(`http://localhost:${DEVTOOLS_PORT}/json/version`, {
+        signal: AbortSignal.timeout(10_000),
+      })
+    ).json()) as { webSocketDebuggerUrl: string };
+    const browser = await connect(version.webSocketDebuggerUrl);
+    const targetId = await new Promise<string>((resolve, reject) => {
       const timer = setTimeout(
-        () => reject(new Error("Attaching to the phone's tab timed out.")),
+        () => reject(new Error("Opening a tab on the phone timed out.")),
         10_000,
       );
-      socket.onopen = () => {
+      browser.onmessage = (event) => {
+        const message = JSON.parse(String(event.data)) as { result?: { targetId?: string } };
         clearTimeout(timer);
-        resolve(undefined);
+        if (message.result?.targetId) resolve(message.result.targetId);
+        else reject(new Error("Chrome on the phone did not open a tab."));
       };
-      socket.onerror = () => reject(new Error("Could not attach to the phone's tab."));
+      browser.send(JSON.stringify({ id: 1, method: "Target.createTarget", params: { url } }));
     });
-    return new PhoneTab(target.id, socket);
+    browser.close();
+    const page = await connect(`ws://localhost:${DEVTOOLS_PORT}/devtools/page/${targetId}`);
+    return new PhoneTab(targetId, page);
   }
 
   send(method: string, params: object = {}, timeoutMs = 15_000): Promise<unknown> {
