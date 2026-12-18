@@ -1,16 +1,25 @@
-// Builds the web app with the deployed stack's settings and publishes it to Amplify Hosting
-// with a manual deploy. Uses the AWS CLI with whatever profile AWS_PROFILE names.
+// Writes the deployed stack's settings to web/.env.production.local, builds the web app with them
+// and publishes it to Amplify Hosting with a manual deploy. Uses the AWS CLI with whatever
+// credentials it finds (AWS_PROFILE, keys in environment variables, ...); region from AWS_REGION.
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { zipSync } from "fflate";
 import { z } from "zod";
 
 const STACK = "heimdall";
 const BRANCH = "main";
+const { AWS_REGION: REGION, PUSH_KEYS_PATH } = z
+  .object({
+    AWS_REGION: z.string().min(1).default("ap-southeast-2"),
+    PUSH_KEYS_PATH: z.string().default("/heimdall/push"),
+  })
+  .parse(process.env);
 
 function aws(...args: string[]): unknown {
-  const out = execFileSync("aws", [...args, "--output", "json"], { encoding: "utf8" });
+  const out = execFileSync("aws", [...args, "--region", REGION, "--output", "json"], {
+    encoding: "utf8",
+  });
   return JSON.parse(out);
 }
 
@@ -19,6 +28,7 @@ const Outputs = z.object({
   UserPoolId: z.string(),
   UserPoolClientId: z.string(),
   ApiUrl: z.url(),
+  HubUrl: z.url({ protocol: /^wss$/ }),
   WebAppId: z.string(),
   WebUrl: z.url(),
 });
@@ -33,17 +43,34 @@ const outputs = Outputs.parse(
   Object.fromEntries(stack.Stacks[0].Outputs.map((o) => [o.OutputKey, o.OutputValue])),
 );
 
+const PublicKey = z.object({ Parameter: z.object({ Value: z.string().min(1) }) });
+const publicKey = PublicKey.parse(
+  aws("ssm", "get-parameter", "--name", `${PUSH_KEYS_PATH}/public-key`),
+).Parameter.Value;
+
+// A production build reads this file over web/.env.local, so every setting is written here.
+const settings = {
+  VITE_REGION: outputs.Region,
+  VITE_USER_POOL_ID: outputs.UserPoolId,
+  VITE_USER_POOL_CLIENT_ID: outputs.UserPoolClientId,
+  VITE_API_URL: outputs.ApiUrl,
+  VITE_HUB_URL: outputs.HubUrl,
+  VITE_VAPID_PUBLIC_KEY: publicKey,
+};
+writeFileSync(
+  join(import.meta.dirname, "..", "web", ".env.production.local"),
+  `# Written by scripts/deploy-web.ts from the ${STACK} stack. Not committed.\n${Object.entries(
+    settings,
+  )
+    .map(([name, value]) => `${name}=${value}`)
+    .join("\n")}\n`,
+);
+console.log("Wrote web/.env.production.local");
+
 console.log("Building the web app");
 execFileSync("pnpm", ["--filter", "@heimdall/web", "run", "build"], {
   stdio: "inherit",
   shell: process.platform === "win32",
-  env: {
-    ...process.env,
-    VITE_REGION: outputs.Region,
-    VITE_USER_POOL_ID: outputs.UserPoolId,
-    VITE_USER_POOL_CLIENT_ID: outputs.UserPoolClientId,
-    VITE_API_URL: outputs.ApiUrl,
-  },
 });
 
 const dist = join(import.meta.dirname, "..", "web", "dist");
