@@ -8,6 +8,7 @@ import { z } from "zod";
 import { makeHub } from "../src/hub.ts";
 import { memoryHubStore } from "../src/memory-hub-store.ts";
 import type { Notifier, PushPayload } from "../src/notifier.ts";
+import { PushAck } from "../src/push-ack.ts";
 import { webPushNotifier } from "../src/web-push-notifier.ts";
 
 const env = z
@@ -62,8 +63,6 @@ const hub = makeHub({
   newId: () => randomUUID(),
   push: notifier ? { notifier, ackUrl: `http://localhost:${env.HUB_PORT}/push-ack` } : undefined,
 });
-
-const PushAck = z.object({ endpoint: z.url(), alertId: z.string().min(1).max(100) });
 
 async function readJson(request: IncomingMessage): Promise<unknown> {
   let body = "";

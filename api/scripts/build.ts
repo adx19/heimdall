@@ -1,7 +1,11 @@
 import { build } from "esbuild";
 
 await build({
-  entryPoints: { "homes/index": "src/index.ts" },
+  entryPoints: {
+    "homes/index": "src/index.ts",
+    "ws/index": "src/ws-lambda.ts",
+    "push-ack/index": "src/push-ack-lambda.ts",
+  },
   outdir: "dist",
   outExtension: { ".js": ".mjs" },
   bundle: true,
