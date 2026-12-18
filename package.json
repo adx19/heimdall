@@ -7,6 +7,7 @@
     "check": "vp check && vp run -r test && pnpm --filter web run e2e",
     "fix": "vp check --fix",
     "dev": "pnpm --filter web run dev",
+    "hub": "pnpm --filter api run hub",
     "browsers": "pnpm --filter web run browsers",
     "deploy:api": "pnpm --filter api run deploy",
     "deploy:web": "node scripts/deploy-web.ts"
