@@ -29,13 +29,24 @@ pnpm run dev        # http://localhost:5173
 pnpm run check
 ```
 
-This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit) and the clip tests. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects. `pnpm run fix` fixes formatting and lint issues it can.
+This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests and the ear-to-receiver tests. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
 
 To re-record the model's score traces in `fixtures/traces/` (replayed by the unit tests), run `RECORD_TRACES=1 pnpm --filter web run e2e --project clips`.
 
 ## Try the ear
 
 Run `pnpm run dev`, open http://localhost:5173/#/ear, press **Start listening** and play a clip from `fixtures/clips/` near the microphone. The ear page works without signing in.
+
+## Try ears and receivers on one computer
+
+The local hub passes alerts between ears and receivers before anything is deployed. It keeps everything in memory, and every device joins one home with no sign-in.
+
+1. Add `VITE_HUB_URL=ws://localhost:5190` to `web/.env.local`.
+2. Run `pnpm run hub` in one terminal and `pnpm run dev` in another.
+3. Open http://localhost:5173/#/receiver, give the device a name and press **Start receiving**.
+4. In another tab or window, open http://localhost:5173/#/ear, name the room and press **Start listening**, then play a clip.
+
+The receiver shows each alert with a screen flash (and vibration on phones that support it), and **Acknowledge** tells every device in the home. Ticking **Also alert on this device** on the ear page is single-device mode: one phone both listens and alerts.
 
 ## Deploy it (AWS)
 
