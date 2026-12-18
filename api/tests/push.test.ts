@@ -189,6 +189,52 @@ describe("pushing an alert", () => {
   });
 });
 
+describe("a test alert", () => {
+  test("is pushed to this device only, is not stored, and is confirmed", async () => {
+    await join("phone", "alice", "receiver", "My phone");
+    await join("partner", "alice", "receiver", "Partner's phone");
+    await subscribe("phone", "phone");
+    await subscribe("partner", "partner");
+
+    await say("phone", { type: "test", endpoint: subscription("phone").endpoint });
+
+    expect(pushedTo("phone")).toEqual([
+      {
+        title: "Test alert: My phone",
+        alertId: "test-alert-1",
+        at: "2026-12-18T10:00:00.000Z",
+        vibrate: [200, 100, 200],
+        ackUrl: ACK_URL,
+      },
+    ]);
+    expect(pushedTo("partner")).toEqual([]);
+    expect(received("phone", "tested")).toEqual([{ type: "tested", pushed: true }]);
+    expect(received("partner", "alert")).toEqual([]);
+    expect(await store.recentAlerts("11111111-1111-4111-8111-111111111111", 20)).toEqual([]);
+  });
+
+  test("without alerts turned on, or with another home's subscription, nothing is pushed", async () => {
+    await join("phone", "alice", "receiver", "My phone");
+    await join("bobs-phone", "bob", "receiver", "Bob's phone");
+    await subscribe("bobs-phone", "bobs-phone");
+    await say("phone", { type: "test" });
+    await say("phone", { type: "test", endpoint: subscription("bobs-phone").endpoint });
+    expect(pushes).toEqual([]);
+    expect(received("phone", "tested")).toEqual([
+      { type: "tested", pushed: false },
+      { type: "tested", pushed: false },
+    ]);
+  });
+
+  test("an ear-only device cannot send one", async () => {
+    await join("kitchen", "alice", "ear", "Kitchen");
+    await say("kitchen", { type: "test" });
+    expect(received("kitchen", "error")).toEqual([
+      { type: "error", error: "Join as a receiver first." },
+    ]);
+  });
+});
+
 describe("acknowledging from the notification", () => {
   test("acknowledges as the subscribed device and tells everyone in the home", async () => {
     await join("kitchen", "alice", "ear", "Kitchen");

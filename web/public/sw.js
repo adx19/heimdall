@@ -26,7 +26,9 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: push ? heardAt(push.at) : "Open Heimdall to see what was heard.",
+      // A repeat of the same alert replaces its notification and alerts again, instead of stacking.
       tag: push?.alertId,
+      renotify: !!push,
       icon: "/icons/icon-192.png",
       requireInteraction: true,
       vibrate: Array.isArray(push?.vibrate) ? push.vibrate : [200, 100, 200],

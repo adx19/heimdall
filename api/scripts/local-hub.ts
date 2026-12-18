@@ -5,10 +5,11 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
 import { z } from "zod";
-import { makeHub } from "../src/hub.ts";
+import { makeHub, MISSED_AFTER_MS, REPEAT_EVERY_MS } from "../src/hub.ts";
 import { memoryHubStore } from "../src/memory-hub-store.ts";
 import type { Notifier, PushPayload } from "../src/notifier.ts";
 import { PushAck } from "../src/push-ack.ts";
+import { timerRepeater } from "../src/timer-repeater.ts";
 import { webPushNotifier } from "../src/web-push-notifier.ts";
 
 const env = z
@@ -19,6 +20,9 @@ const env = z
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),
     VAPID_SUBJECT: z.string().min(1).default("https://github.com/adx19/heimdall"),
+    // Shorter repeats for the browser tests; the defaults are the real ones.
+    REPEAT_EVERY_MS: z.coerce.number().int().min(100).default(REPEAT_EVERY_MS),
+    MISSED_AFTER_MS: z.coerce.number().int().min(100).default(MISSED_AFTER_MS),
   })
   .parse(process.env);
 
@@ -28,22 +32,26 @@ const LOCAL_HOME = {
   createdAt: new Date().toISOString(),
 };
 
-const fakePushes: { endpoint: string; payload: PushPayload }[] = [];
-let notifier: Notifier | null = null;
+// Every push sent (or faked), newest last, readable at GET /pushes for the browser and phone tests.
+const pushes: { endpoint: string; payload: PushPayload; result: string }[] = [];
+let sender: Notifier | null = null;
 if (env.PUSH_SENDER === "fake") {
-  notifier = {
-    async send(subscription, payload) {
-      fakePushes.push({ endpoint: subscription.endpoint, payload });
-      return "sent";
-    },
-  };
+  sender = { send: async () => "sent" };
 } else if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) {
-  notifier = webPushNotifier({
+  sender = webPushNotifier({
     subject: env.VAPID_SUBJECT,
     publicKey: env.VAPID_PUBLIC_KEY,
     privateKey: env.VAPID_PRIVATE_KEY,
   });
 }
+const notifier: Notifier | null = sender && {
+  async send(subscription, payload) {
+    const result = await sender.send(subscription, payload);
+    pushes.push({ endpoint: subscription.endpoint, payload, result });
+    if (pushes.length > 500) pushes.shift();
+    return result;
+  },
+};
 
 const sockets = new Map<string, WebSocket>();
 
@@ -62,6 +70,8 @@ const hub = makeHub({
   now: () => new Date(),
   newId: () => randomUUID(),
   push: notifier ? { notifier, ackUrl: `http://localhost:${env.HUB_PORT}/push-ack` } : undefined,
+  repeater: timerRepeater(env.REPEAT_EVERY_MS, (homeId, alertId) => hub.repeat(homeId, alertId)),
+  missedAfterMs: env.MISSED_AFTER_MS,
 });
 
 async function readJson(request: IncomingMessage): Promise<unknown> {
@@ -90,10 +100,10 @@ const server = createServer(async (request, response) => {
     const done = await hub.ackFromPush(ack.data.endpoint, ack.data.alertId);
     return response.writeHead(done ? 204 : 404).end();
   }
-  if (env.PUSH_SENDER === "fake" && request.method === "GET" && request.url === "/fake-pushes") {
+  if (request.method === "GET" && request.url === "/pushes") {
     return response
       .writeHead(200, { "content-type": "application/json" })
-      .end(JSON.stringify(fakePushes));
+      .end(JSON.stringify(pushes));
   }
   response.writeHead(404).end();
 });

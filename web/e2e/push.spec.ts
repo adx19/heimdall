@@ -52,7 +52,7 @@ test("a receiver turns on alerts, gets one push for the smoke alarm, and Got it 
   try {
     await expect(alertItem(page, "Smoke alarm")).toContainText("Kitchen", { timeout: 30_000 });
     const pushes = (
-      (await (await request.get(`${HUB}/fake-pushes`)).json()) as {
+      (await (await request.get(`${HUB}/pushes`)).json()) as {
         endpoint: string;
         payload: { title: string; alertId: string; vibrate: number[]; ackUrl: string };
       }[]

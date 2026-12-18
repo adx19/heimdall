@@ -133,6 +133,37 @@ export function hubStoreContract(name: string, makeStore: () => Promise<HubStore
         expect(recent[1]?.ack).toEqual({ by: "Phone", at: "2026-12-18T10:05:00.000Z" });
         expect(await store.recentAlerts("33333333-3333-4333-8333-333333333333", 20)).toEqual([]);
       });
+
+      test("an unacknowledged alert can be marked missed once, and it shows in recent alerts", async () => {
+        await store.putAlert(HOME_A, alert("a1", 0));
+        expect(await store.setMissed(HOME_A, "a1")).toBe(true);
+        expect(await store.setMissed(HOME_A, "a1")).toBe(false);
+        expect((await store.getAlert(HOME_A, "a1"))?.missed).toBe(true);
+        expect((await store.recentAlerts(HOME_A, 1))[0]?.missed).toBe(true);
+      });
+
+      test("an acknowledged, unknown or other home's alert is not marked missed", async () => {
+        await store.putAlert(HOME_A, alert("a1", 0));
+        await store.setAck(HOME_A, "a1", { by: "Phone", at: "2026-12-18T10:00:05.000Z" });
+        expect(await store.setMissed(HOME_A, "a1")).toBe(false);
+        expect(await store.setMissed(HOME_A, "nope")).toBe(false);
+        await store.putAlert(HOME_A, alert("a2", 1));
+        expect(await store.setMissed(HOME_B, "a2")).toBe(false);
+        expect((await store.getAlert(HOME_A, "a1"))?.missed).toBeUndefined();
+        expect((await store.getAlert(HOME_A, "a2"))?.missed).toBeUndefined();
+      });
+
+      test("a missed alert can still be acknowledged", async () => {
+        await store.putAlert(HOME_A, alert("a1", 0));
+        await store.setMissed(HOME_A, "a1");
+        const ack = { by: "Phone", at: "2026-12-18T10:02:00.000Z" };
+        expect(await store.setAck(HOME_A, "a1", ack)).toBe(true);
+        expect(await store.getAlert(HOME_A, "a1")).toEqual({
+          ...alert("a1", 0),
+          missed: true,
+          ack,
+        });
+      });
     });
 
     describe("push subscriptions", () => {

@@ -7,14 +7,26 @@ import {
   type Alert,
   type ServerMessage,
 } from "@heimdall/shared";
-import type { Connection, HubStore } from "./hub-store.ts";
-import type { Notifier } from "./notifier.ts";
+import type { Connection, HubStore, StoredSubscription } from "./hub-store.ts";
+import type { Notifier, PushPayload } from "./notifier.ts";
 import type { HomeStore } from "./store.ts";
 
 /** Two ears reporting the same sound in a home within this time give one alert. */
 export const SAME_SOUND_WINDOW_MS = 15_000;
 /** How many past alerts a receiver gets when it joins. */
 export const HISTORY_SIZE = 20;
+/** An alert nobody has acknowledged is pushed again this often. */
+export const REPEAT_EVERY_MS = 15_000;
+/** After this, an unacknowledged alert stops repeating and is marked missed (never a smoke alarm). */
+export const MISSED_AFTER_MS = 60_000;
+
+/**
+ * Calls the hub's `repeat` for an alert every REPEAT_EVERY_MS until it answers "stop".
+ * Timers in the local hub; a Step Functions wait loop when deployed.
+ */
+export interface Repeater {
+  start(homeId: string, alertId: string): Promise<void>;
+}
 
 /** Sends a message to one connection. "gone" means the device is no longer connected. */
 export type Send = (connectionId: string, message: ServerMessage) => Promise<"sent" | "gone">;
@@ -34,8 +46,12 @@ export function makeHub(deps: {
   now: () => Date;
   newId: () => string;
   push?: { notifier: Notifier; ackUrl: string };
+  repeater?: Repeater;
+  /** Overrides MISSED_AFTER_MS (the browser tests use a short one). */
+  missedAfterMs?: number;
 }) {
-  const { homes, store, send, now, newId, push } = deps;
+  const { homes, store, send, now, newId, push, repeater } = deps;
+  const missedAfterMs = deps.missedAfterMs ?? MISSED_AFTER_MS;
 
   async function sendTo(connections: Connection[], message: ServerMessage) {
     await Promise.all(
@@ -54,24 +70,31 @@ export function makeHub(deps: {
     return (await store.connectionsIn(homeId)).filter((c) => c.role && roles.includes(c.role));
   }
 
+  async function pushTo(
+    subscriptions: StoredSubscription[],
+    payload: Omit<PushPayload, "ackUrl">,
+  ): Promise<boolean> {
+    if (!push) return false;
+    const results = await Promise.all(
+      subscriptions.map(async (subscription) => {
+        const result = await push.notifier.send(
+          { endpoint: subscription.endpoint, keys: subscription.keys },
+          { ...payload, ackUrl: push.ackUrl },
+        );
+        if (result === "expired") await store.deleteSubscription(subscription.endpoint);
+        return result;
+      }),
+    );
+    return results.includes("sent");
+  }
+
   async function pushAlert(homeId: string, alert: Alert) {
-    if (!push) return;
-    const payload = {
+    await pushTo(await store.subscriptionsIn(homeId), {
       title: alertTitle(alert.heard, alert.room),
       alertId: alert.alertId,
       at: alert.at,
       vibrate: [...vibrationFor(alert.heard)],
-      ackUrl: push.ackUrl,
-    };
-    await Promise.all(
-      (await store.subscriptionsIn(homeId)).map(async (subscription) => {
-        const result = await push.notifier.send(
-          { endpoint: subscription.endpoint, keys: subscription.keys },
-          payload,
-        );
-        if (result === "expired") await store.deleteSubscription(subscription.endpoint);
-      }),
-    );
+    });
   }
 
   /** Records the first acknowledgement of an alert and tells everyone in the home. */
@@ -107,6 +130,24 @@ export function makeHub(deps: {
 
     async disconnect(connectionId: string) {
       await store.deleteConnection(connectionId);
+    },
+
+    /**
+     * One repeat of an unacknowledged alert: pushes it again and alerts open pages again.
+     * Past MISSED_AFTER_MS it marks the alert missed instead (never a smoke alarm).
+     */
+    async repeat(homeId: string, alertId: string): Promise<"again" | "stop"> {
+      const alert = await store.getAlert(homeId, alertId);
+      if (!alert || alert.ack || alert.missed) return "stop";
+      const isSmoke = alert.heard.kind === "sound" && alert.heard.sound === "smoke_alarm";
+      if (!isSmoke && now().getTime() - Date.parse(alert.at) >= missedAfterMs) {
+        if (await store.setMissed(homeId, alertId))
+          await sendTo(await joinedIn(homeId, Role.options), { type: "missed", alertId });
+        return "stop";
+      }
+      await sendTo(await joinedIn(homeId, RECEIVES), { type: "alert", alert });
+      await pushAlert(homeId, alert);
+      return "again";
     },
 
     /** "Got it" on a notification: the subscription's endpoint identifies the device and home. */
@@ -176,7 +217,8 @@ export function makeHub(deps: {
           };
           await store.putAlert(homeId, alert);
           await sendTo(await joinedIn(homeId, RECEIVES), { type: "alert", alert });
-          return pushAlert(homeId, alert);
+          await pushAlert(homeId, alert);
+          return repeater?.start(homeId, alert.alertId);
         }
 
         case "ack": {
@@ -194,6 +236,22 @@ export function makeHub(deps: {
             return reply(connectionId, { type: "error", error: "Join as a receiver first." });
           await store.putSubscription({ ...message.subscription, homeId, device });
           return reply(connectionId, { type: "subscribed" });
+        }
+
+        case "test": {
+          if (!role || !device || !RECEIVES.includes(role))
+            return reply(connectionId, { type: "error", error: "Join as a receiver first." });
+          const subscription = message.endpoint && (await store.getSubscription(message.endpoint));
+          const pushed =
+            !!subscription &&
+            subscription.homeId === homeId &&
+            (await pushTo([subscription], {
+              title: `Test alert: ${device}`,
+              alertId: `test-${newId()}`,
+              at: now().toISOString(),
+              vibrate: [...vibrationFor({ kind: "sound", sound: "doorbell" })],
+            }));
+          return reply(connectionId, { type: "tested", pushed });
         }
       }
     },

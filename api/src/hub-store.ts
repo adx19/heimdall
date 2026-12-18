@@ -23,6 +23,8 @@ export interface HubStore {
   getAlert(homeId: string, alertId: string): Promise<Alert | undefined>;
   /** Sets the acknowledgement if the alert has none yet. False if it already had one. */
   setAck(homeId: string, alertId: string, ack: Ack): Promise<boolean>;
+  /** Marks the alert missed if it has no acknowledgement and is not missed yet. False otherwise. */
+  setMissed(homeId: string, alertId: string): Promise<boolean>;
   /** The home's latest alerts, newest first. */
   recentAlerts(homeId: string, limit: number): Promise<Alert[]>;
   /** Saves a subscription by its endpoint, replacing any earlier one for the same endpoint. */

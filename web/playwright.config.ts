@@ -93,7 +93,7 @@ export default defineConfig({
       command: "pnpm --filter api run hub",
       port: 5191,
       reuseExistingServer: false,
-      // Pushes are recorded, not sent, and can be read at /fake-pushes.
+      // Pushes are recorded, not sent, and can be read at /pushes.
       env: { HUB_PORT: "5191", PUSH_SENDER: "fake" },
     },
   ],

@@ -43,6 +43,8 @@ export const Alert = z.strictObject({
   room: DeviceName,
   at: z.iso.datetime(),
   ack: Ack.nullable(),
+  /** Set when it was not acknowledged in time (never for a smoke alarm, which repeats until it is). */
+  missed: z.literal(true).optional(),
 });
 export type Alert = z.infer<typeof Alert>;
 
@@ -61,6 +63,8 @@ export const ClientMessage = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("event"), heard: Heard }),
   z.strictObject({ type: z.literal("ack"), alertId: z.string().min(1).max(100) }),
   z.strictObject({ type: z.literal("subscribe"), subscription: PushSubscriptionData }),
+  /** A test alert pushed to this device only, through the subscription with this endpoint. */
+  z.strictObject({ type: z.literal("test"), endpoint: z.url().max(2000).optional() }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessage>;
 
@@ -76,7 +80,9 @@ export const ServerMessage = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("acked"), alertId: z.string(), ack: Ack }),
   z.strictObject({ type: z.literal("history"), alerts: z.array(Alert) }),
+  z.strictObject({ type: z.literal("missed"), alertId: z.string() }),
   z.strictObject({ type: z.literal("subscribed") }),
+  z.strictObject({ type: z.literal("tested"), pushed: z.boolean() }),
   z.strictObject({ type: z.literal("error"), error: z.string() }),
 ]);
 export type ServerMessage = z.infer<typeof ServerMessage>;

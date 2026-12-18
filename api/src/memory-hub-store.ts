@@ -42,6 +42,12 @@ export function memoryHubStore(): HubStore {
       found.ack = { ...ack };
       return true;
     },
+    async setMissed(homeId, alertId) {
+      const found = alertsIn(homeId).find((a) => a.alertId === alertId);
+      if (!found || found.ack || found.missed) return false;
+      found.missed = true;
+      return true;
+    },
     async recentAlerts(homeId, limit) {
       return alertsIn(homeId)
         .slice(-limit)

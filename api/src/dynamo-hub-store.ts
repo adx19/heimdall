@@ -30,14 +30,14 @@ const StoredConnection = z.object({
   device: z.string().nullable(),
 });
 const StoredSub = PushSubscriptionData.extend({ homeId: z.string().min(1), device: z.string() });
-const StoredAlert = z.object({ ack: Ack.optional() }).loose();
+const StoredAlert = z.object({ ack: Ack.optional(), missed: z.literal(true).optional() }).loose();
 
 const home = (homeId: string) => `HOME#${homeId}`;
 const endpointKey = (endpoint: string) => createHash("sha256").update(endpoint).digest("base64url");
 
 function toAlert(item: Record<string, unknown>): Alert {
-  const { alertId, heard, room, at, ack } = StoredAlert.parse(item);
-  return Alert.parse({ alertId, heard, room, at, ack: ack ?? null });
+  const { alertId, heard, room, at, ack, missed } = StoredAlert.parse(item);
+  return Alert.parse({ alertId, heard, room, at, ack: ack ?? null, ...(missed && { missed }) });
 }
 
 export function dynamoHubStore(
@@ -171,6 +171,22 @@ export function dynamoHubStore(
             ConditionExpression: "attribute_exists(pk) AND attribute_not_exists(#ack)",
             ExpressionAttributeNames: { "#ack": "ack" },
             ExpressionAttributeValues: { ":ack": ack },
+          }),
+        ),
+      );
+    },
+
+    async setMissed(homeId, alertId) {
+      return conditional(() =>
+        db.send(
+          new UpdateCommand({
+            TableName,
+            Key: { pk: home(homeId), sk: `ALERT#${alertId}` },
+            UpdateExpression: "SET #missed = :true",
+            ConditionExpression:
+              "attribute_exists(pk) AND attribute_not_exists(#ack) AND attribute_not_exists(#missed)",
+            ExpressionAttributeNames: { "#ack": "ack", "#missed": "missed" },
+            ExpressionAttributeValues: { ":true": true },
           }),
         ),
       );
