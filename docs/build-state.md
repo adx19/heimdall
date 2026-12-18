@@ -9,7 +9,7 @@ Build blocks B1 to B6, then recording (B7) and submission (B8).
 | B3    | Ears and receivers, deploy route being switched to Amplify | Done; item 3 built in B4b, not deployed   |
 | B4    | Push alerts, cooker mode end to end, single-device check   | Done                                      |
 | B4b   | Deploy-ready backend in SAM                                | Done, waiting on AWS credentials          |
-| B5    | Build block                                                | Not started                               |
+| B5    | Design, repeating alerts, phone setup, demo scenarios      | Done except the phone test run            |
 | B6    | Build block                                                | Not started                               |
 | B7    | Record the demo video                                      | Not started                               |
 | B8    | Write up and submit                                        | Not started                               |
@@ -80,6 +80,52 @@ Not checked until it runs on AWS: the token check against a real user pool, post
 
 Next, once credentials work: run the deploy script, then the B1 done check, the billing alarm, and a live check (ear on the laptop, receiver on the phone, push and "Got it").
 
-## Next block: B5
+## B5: design, alerts that won't be missed, phone setup and demo scenarios
+
+Prompt (agreed plan):
+
+B5: Design, alerts that won't be missed, phone setup and demo scenarios (Fri 18 Dec, until 00:30 IST)
+
+Read ../CLAUDE.local.md and docs/build-state.md first. Tell me the weekly usage % now and at the end; stop at 97%. If you reach it, commit, record exactly where you stopped in docs/build-state.md, and wait for the Saturday reset.
+
+Users are deaf or hard of hearing: never rely on sound. Keep all new server code hosting-neutral, like the hub.
+
+1. Alerts that repeat until acknowledged (test-first):
+   - After an event, the hub re-sends the push to receivers that haven't acknowledged it every 15 seconds (same notification tag, so it re-alerts instead of stacking), until someone taps Got it.
+   - Doorbell, baby crying and cooker stop repeating after 1 minute and are marked "missed" in history.
+   - Smoke alarm never stops repeating until acknowledged.
+   - Behind a "repeater" interface: timers in the local hub; for AWS, add the matching piece to the SAM template (Step Functions wait loop or EventBridge Scheduler, whichever is simpler and on the Free plan) and pass sam validate --lint and sam build. Do not deploy.
+
+2. "Set up your phone" screen, linked from the receiver page:
+   - a checklist: install Heimdall to the home screen; allow notifications; turn on Android's Flash notifications (Settings > Accessibility > Flash notifications: camera and/or screen flash); turn on wake screen for notifications if the phone has it;
+   - a "Send a test alert" button that alerts this device only.
+
+3. Design (bold and high-contrast; follows the phone's light or dark theme):
+   - A colour per sound, always with an icon and a word, so colour is never the only signal: doorbell blue, smoke alarm red, baby crying purple, cooker orange. Check text contrast meets WCAG AA in both themes.
+   - Use Atkinson Hyperlegible (SIL Open Font License, self-hosted, licence noted in credits) unless you find a clearly better legible, licensed choice; say which.
+   - Design tokens as CSS custom properties. Follow CLAUDE.local.md's design rules (no default look).
+   - Receiver: an incoming alert takes over the whole screen (big sound name, room, time, one huge Got it button) and flashes in the sound's colour (one gentle pulse with reduced motion). History below with Missed and Acknowledged badges.
+   - Ear: room, a big Start listening button, a calm live level meter, the whistle target stepper.
+   - Home: choose Ear or Receiver, with one line explaining each.
+   - Search the modern-web-guidance skill before UI, CSS, forms and accessibility code.
+
+4. Phone tests over adb (pnpm run test:phone, not part of pnpm run check). My Android phone is on USB with debugging on. Limits: only Chrome and Heimdall; never read, print or screenshot other apps, notifications, messages, photos or files (filter notification state to Heimdall titles only); no installs, no settings changes, only Heimdall screenshots into a git-ignored folder. The test: adb reverse the ports, open the receiver in the phone's Chrome, screen off, play the doorbell clip into the laptop ear, check the "Doorbell: Kitchen" notification was posted and the doorbell vibration ran, check it repeats until acknowledged, then acknowledge and check the laptop shows it. Add to cleanup.md: turn off USB debugging after the hackathon.
+
+5. Demo scenarios as Playwright tests with video recording on (saved to a git-ignored folder): main flow (doorbell to receiver, Got it); cooker 3 whistles; single-device mode; a missed alert after 1 minute; a smoke alarm repeating until acknowledged.
+
+Done when: pnpm run check passes, pnpm run test:phone passes on my phone, and the screens look finished on the phone and the laptop in both themes (attach screenshots of each screen in light and dark to docs/screenshots, committed).
+
+Commit in small steps. Ask before pushing. Update docs/build-state.md and Project facts.
+
+Status (Fri 18 Dec, evening):
+
+- Item 1 done, test-first. `Repeater` interface in `api/src/hub.ts`; the hub's `repeat(homeId, alertId)` pushes again (same alert id, so the same notification tag; the service worker sets `renotify`) and alerts open pages again, or past one minute marks the alert missed (`missed: true`, a `missed` message to the home). A smoke alarm never gives up. Local hub: `timerRepeater` (`api/src/timer-repeater.ts`); `REPEAT_EVERY_MS` and `MISSED_AFTER_MS` can be shortened by environment for tests. AWS: a Standard Step Functions wait loop (`RepeatStateMachine`: Wait 15 s, invoke `RepeatFunction`, Choice "again") started per alert by `stepFunctionsRepeater`; picked over EventBridge Scheduler because one-time schedules run only to the minute. `sam validate --lint` and `sam build` pass; not deployed.
+- Item 2 done: `#/setup` (shares the receiver's connection). Install (uses the browser's install prompt when offered), notifications (Turn on alerts), Flash notifications and wake screen (ticked by hand, remembered). "Send a test alert" shows the full-screen alert here and pushes to this device's subscription only (hub message `test`; not stored).
+- Item 3 done. Font: Atkinson Hyperlegible Next (the Braille Institute's 2025 revision, variable weight 200 to 800, OFL 1.1), self-hosted from the `@fontsource-variable` package so the font files stay out of the repo. Tokens in `web/src/index.css`; `web/src/contrast.test.ts` checks every text pair against AA in both themes. Icons drawn for Heimdall (`web/src/icons.tsx`). The receiver remembers its name and that it was receiving (Zod-checked localStorage). The modern-web-guidance skill is not installed on this PC, so it could not be searched.
+- Item 4 written (`pnpm run test:phone`, `web/phone/`), not run yet: it needs ports 5173 and 5190, which the user's own dev server and hub held. Cleanup line added.
+- Item 5 done: `pnpm run demo` (5 scenarios, all pass, videos in `web/demo-output/`). `pnpm run screenshots` wrote `docs/screenshots/` (home, setup, receiver, ear, ear listening, and an alert per sound; phone and laptop; light and dark).
+- `pnpm run check` passes (40 shared, 31 web, 89 api, 27 Playwright, 19 DynamoDB Local).
+
+## Next block: B6
 
 (prompt to be added)

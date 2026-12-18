@@ -30,7 +30,7 @@ pnpm run dev        # http://localhost:5173
 pnpm run check
 ```
 
-This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests and the push tests. The hub storage tests run the same cases against the in-memory store and the DynamoDB store, the latter in a DynamoDB Local container that the tests start and stop. `pnpm run check` runs those only when Docker is reachable and prints "skipped: Docker not running" otherwise; `pnpm run check:dynamo` runs them on their own. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
+This runs formatting, lint and type checks (`vp check`), the unit tests (Vitest), a browser smoke test (Playwright, in Chromium, Firefox and WebKit), the clip tests, the ear-to-receiver tests, the push tests, and the repeat and setup-screen tests (their hub repeats every 1.5 s and gives up after 4.5 s, so they take seconds), plus a check that every text colour meets WCAG AA contrast in both themes. The hub storage tests run the same cases against the in-memory store and the DynamoDB store, the latter in a DynamoDB Local container that the tests start and stop. `pnpm run check` runs those only when Docker is reachable and prints "skipped: Docker not running" otherwise; `pnpm run check:dynamo` runs them on their own. The clip tests play each WAV in `fixtures/clips/` into the ear page through Chrome's fake microphone and check the sounds it detects; the ear-to-receiver tests play clips into an ear and check that receivers get the alerts through the local hub. `pnpm run fix` fixes formatting and lint issues it can.
 
 To re-record the model's score traces in `fixtures/traces/` (replayed by the unit tests), run `RECORD_TRACES=1 pnpm --filter web run e2e --project clips`.
 
@@ -47,7 +47,9 @@ The local hub passes alerts between ears and receivers before anything is deploy
 3. Open http://localhost:5173/#/receiver, give the device a name and press **Start receiving**.
 4. In another tab or window, open http://localhost:5173/#/ear, name the room and press **Start listening**, then play a clip.
 
-The receiver shows each alert with a screen flash (and vibration on phones that support it), and **Acknowledge** tells every device in the home. Ticking **Also alert on this device** on the ear page is single-device mode: one phone both listens and alerts.
+An alert takes over the receiver's whole screen in the sound's colour (doorbell blue, smoke alarm red, baby crying purple, cooker orange, always with an icon and the sound's name), flashing, with vibration on phones that support it. **Got it** acknowledges it for every device in the home. Until someone does, the hub sends the alert again every 15 seconds. A doorbell, baby crying or cooker alert stops after a minute and shows as **Missed** in the history; a smoke alarm repeats until someone acknowledges it. Ticking **Also alert on this device** on the ear page is single-device mode: one phone both listens and alerts.
+
+The receiver remembers its name and that it was receiving, so opening it from a notification starts receiving again. **Set up your phone** on the receiver page walks through installing the app, notifications, Android's Flash notifications and waking the screen, and sends a test alert to that device only.
 
 ## Push alerts on an Android phone (USB, no deploy)
 
@@ -67,7 +69,18 @@ Each time:
 4. On the laptop, open http://localhost:5173/#/receiver, name it "Laptop" and press **Start receiving**. In another window, open http://localhost:5173/#/ear, set Room to "Kitchen" and press **Start listening**.
 5. Turn the phone's screen off and play `fixtures/clips/doorbell.wav` through the laptop's speakers.
 
-The phone buzzes with "Doorbell: Kitchen". Expand the notification and tap **Got it**: the laptop's receiver shows "Acknowledged by My phone". Tapping the notification itself opens the receiver page. In cooker mode the phone gets one push when the target is reached ("Cooker done: 3 whistles, Kitchen"); the open receiver page shows the live count.
+The phone buzzes with "Doorbell: Kitchen", and again every 15 seconds until someone acknowledges it. Expand the notification and tap **Got it**: the laptop's receiver shows "Acknowledged by My phone". Tapping the notification itself opens the receiver page. In cooker mode the phone gets a push when the target is reached ("Cooker done: 3 whistles, Kitchen"); the open receiver page shows the live count.
+
+### The phone test
+
+`pnpm run test:phone` runs the steps above by itself: it links the ports over adb, opens the receiver in a new tab in the phone's Chrome, turns the screen off, plays the doorbell clip into a laptop ear, checks that the phone posted the "Doorbell: Kitchen" notification and ran the doorbell's vibration, checks that it repeats, then presses **Got it** in the phone's tab and checks that the laptop shows the acknowledgement and the repeats stop. It starts its own `dev:phone` server and hub on 5173 and 5190, so stop `pnpm run dev` and `pnpm run hub` first. Turn on alerts on the phone once beforehand (step 3 above). It touches only Chrome and the Heimdall tab it opens: what it reads from the phone is filtered on the phone to this alert's notification and Chrome's notification vibrations. Screenshots of the Heimdall tab go to `web/phone-output/` (git-ignored).
+
+## Demo scenarios and screenshots
+
+- `pnpm run demo` plays five scenarios in real time and records each as a video in `web/demo-output/` (git-ignored): the main flow (doorbell to receiver, Got it), the cooker's three whistles, single-device mode, a doorbell missed after a minute, and a smoke alarm repeating until acknowledged. About 4 minutes.
+- `pnpm run screenshots` saves every screen, on a phone and a laptop, in the light and dark theme, to `docs/screenshots/`. About 2 minutes.
+
+Both use their own web server and hub (ports 5183 and 5192), so they can run alongside `pnpm run dev`.
 
 ## Deploy it (AWS)
 
@@ -76,6 +89,7 @@ Everything runs in one AWS SAM stack named `heimdall`, in ap-southeast-2 (Sydney
 - Cognito for sign-in, and one DynamoDB table for homes, live connections, alerts and push subscriptions
 - an API Gateway HTTP API: the homes routes (signed in) and `POST /push-ack` (a notification's "Got it", no sign-in)
 - an API Gateway WebSocket API, the live hub: `$connect` checks the Cognito ID token the web app sends, then ears' events reach every receiver in the home
+- a Step Functions state machine that repeats an unacknowledged alert: it waits 15 s, runs the repeat function (push again, or mark it missed), and goes round again until the alert is acknowledged or missed
 - Lambda functions (Node.js 24, arm64) for both APIs; the hub function sends Web Push alerts
 - an Amplify Hosting app for the web app
 

@@ -19,3 +19,11 @@ All clips are from [Freesound](https://freesound.org) and are released under [Cr
 | `tv-talk.wav`             | TV Talk                                     | magnuswaker          | https://freesound.org/people/magnuswaker/sounds/528350/          | CC0     |
 | `running-water.wav`       | Kitchen faucet                              | giddster             | https://freesound.org/people/giddster/sounds/336518/             | CC0     |
 | `music.wav`               | OrganLoop.ogg                               | MisterTood           | https://freesound.org/people/MisterTood/sounds/9320/             | CC0     |
+
+## Font
+
+- **Atkinson Hyperlegible Next**, by the Braille Institute of America, designed for readers with low vision. Served from the app's own files through the `@fontsource-variable/atkinson-hyperlegible-next` package (the font files are not in this repository). Licence: [SIL Open Font License 1.1](https://openfontlicense.org).
+
+## Icons
+
+The icons in `web/src/icons.tsx` were drawn for Heimdall.
