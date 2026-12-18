@@ -29,3 +29,16 @@ test("the ear page loads without console errors", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("the receiver page loads without console errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/#/receiver");
+  await expect(page.getByRole("heading", { name: "Receiver" })).toBeVisible();
+  await expect(page.getByText("Receiving is not configured yet.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
