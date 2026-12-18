@@ -5,6 +5,76 @@ An ear recognises sounds like the doorbell or a smoke alarm on the device itself
 
 Sound recognition runs on the ear device with Google's YAMNet model (through MediaPipe). Audio never leaves the device. Model and test clip credits are in [CREDITS.md](CREDITS.md).
 
+Built solo for Winter Hacks (WeMakeDevs x AWS Builder Center, December 2026), Open track.
+
+<p>
+  <img src="docs/screenshots/alert-doorbell-phone-light.png" alt="A phone screen filled in blue: a bell icon, Doorbell, Hall, Heard at a time, and a large Got it button" width="200">
+  <img src="docs/screenshots/receiver-phone-dark.png" alt="The receiver in the dark theme: connected, alerts on, and a history with Missed and Acknowledged badges" width="200">
+  <img src="docs/screenshots/ear-listening-phone-light.png" alt="The ear page listening in the hall, with a level meter and the whistle count" width="200">
+</p>
+
+## For judges: Heimdall in two minutes
+
+**The problem.** A deaf or hard-of-hearing person misses the doorbell, a baby crying in another room, the pressure cooker's whistles, and in the worst case the smoke alarm. Dedicated alert systems exist, but they cost money and need fitting. Most homes already have a spare phone or an old laptop in a drawer.
+
+**What Heimdall does.**
+
+- **Ears:** a spare device left in a room, on its charger, with the Heimdall page open. It listens and recognises four sounds: doorbell, smoke alarm, baby crying, and a pressure cooker whistle.
+- **Receivers:** the person's own phone, and a family member's. When an ear hears something, every receiver in the home is alerted with a push notification, a vibration pattern for that sound, and the whole screen flashing in the sound's colour.
+- **Never relies on sound:** each sound has its own colour, icon and word: doorbell blue, smoke alarm red, baby crying purple, cooker orange.
+- **Alerts that are not missed:**
+  - An alert repeats every 15 seconds until someone taps **Got it**. That one tap acknowledges it for everyone in the home.
+  - A doorbell, baby or cooker alert gives up after a minute and shows as **Missed**.
+  - A smoke alarm never gives up.
+- **Cooker mode:** the ear counts the whistles (one long whistle counts once) and alerts when the chosen count is reached, for example "Cooker done: 3 whistles, Kitchen".
+- **One device is enough:** in single-device mode, one phone both listens and alerts. Each extra device covers another room.
+
+**Privacy by design.** Recognition runs in the ear's browser. Only the sound's label, the room's name and the time leave the device, never audio.
+
+**How it works on AWS.**
+
+```
+ Ear (browser)                      AWS                                     Receivers (browsers)
+ microphone -> YAMNet  --label-->   API Gateway WebSocket -> Lambda hub ---> open pages: full-screen alert
+ (MediaPipe, on device)             DynamoDB (homes, alerts, devices)   \--> Web Push: notification + vibration
+                                    Step Functions (repeat every 15 s, until Got it or missed)
+                                    Cognito (sign-in), HTTP API (homes, Got it from a notification)
+                                    Amplify Hosting (the web app)
+```
+
+Everything is one AWS SAM template (`api/template.yaml`), deployed with one script. The hub's logic does not depend on where it is hosted, so the same code runs as Lambda functions on AWS and as a small local server for development and tests.
+
+**Where to look in the code.**
+
+| What                                                    | Where                                                  |
+| ------------------------------------------------------- | ------------------------------------------------------ |
+| Sound recognition and the whistle counter               | `web/src/listen.ts`, `shared/src/detection.ts`         |
+| The hub: routing, one alert per sound, acknowledgements | `api/src/hub.ts`                                       |
+| Repeating and missed alerts                             | `api/src/hub.ts` (`repeat`), `api/src/sfn-repeater.ts` |
+| AWS resources                                           | `api/template.yaml`                                    |
+| Full-screen alert, history, setup screen                | `web/src/receiving.tsx`, `web/src/ReceiverPage.tsx`    |
+| Design tokens and contrast check                        | `web/src/index.css`, `web/src/contrast.test.ts`        |
+| Tests that play real recordings into the ear            | `web/e2e/clips.spec.ts`, clips in `fixtures/clips/`    |
+
+**How it is tested.** `pnpm run check` runs about 200 tests:
+
+- unit tests for detection, the hub, the stores and the Lambda handlers;
+- the same storage tests against DynamoDB Local;
+- browser tests in Chromium, Firefox and WebKit;
+- tests that play CC0 recordings (a doorbell, a smoke alarm, a crying baby, cooker whistles, and a blender, a TV, running water and music that must not trigger anything) into the ear through a fake microphone;
+- end-to-end tests from an ear to receivers, including push, repeats and Missed.
+
+`pnpm run test:phone` drives a real Android phone over USB.
+
+**Limits, stated plainly.**
+
+- A web page cannot listen in the background, so an ear's page has to stay open, ideally on a charger.
+- The four sounds come from a general-purpose model. A noisy kitchen may need its thresholds tuned.
+- Android uses the notification channel's vibration setting, not the pattern sent with each alert. If vibration is off for the site's notifications in Chrome, the phone shows the alert without vibrating; the open page still vibrates.
+- Every device of a home signs in with the same account; there are no invitations yet.
+
+Screens in light and dark, on a phone and a laptop, are in [docs/screenshots](docs/screenshots).
+
 ## What you need
 
 - Node.js 26.15.0 (pinned in `.node-version`) and pnpm 12.29.0, both managed by [Vite+](https://viteplus.dev) (`vp`)
