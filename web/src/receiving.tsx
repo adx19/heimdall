@@ -1,19 +1,17 @@
-import type { Alert, AlertWhat, ClientMessage, Role } from "@heimdall/shared";
+import {
+  alertLabel,
+  vibrationFor,
+  type Alert,
+  type AlertWhat,
+  type ClientMessage,
+  type Role,
+} from "@heimdall/shared";
 import { useEffect, useRef, useState } from "react";
 import { openHub, readHubUrl, type HubConnection, type HubStatus } from "./hub.ts";
-import { alertLabel, timeOfDay } from "./labels.ts";
-
-/** A vibration pattern per alert (ms on, off, on ...), so each sound can be told apart by feel. */
-const VIBRATION: Record<string, number[]> = {
-  doorbell: [200, 100, 200],
-  smoke_alarm: [800, 200, 800, 200, 800],
-  baby_crying: [300, 150, 300, 150, 300],
-  cooker_done: [100, 100, 100, 100, 400],
-};
+import { timeOfDay } from "./labels.ts";
 
 function vibrate(what: AlertWhat) {
-  const pattern = VIBRATION[what.kind === "sound" ? what.sound : what.kind];
-  if (pattern && "vibrate" in navigator) navigator.vibrate(pattern);
+  if ("vibrate" in navigator) navigator.vibrate([...vibrationFor(what)]);
 }
 
 type WhistleCount = { room: string; n: number; target: number };

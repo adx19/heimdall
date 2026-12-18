@@ -46,10 +46,21 @@ export const Alert = z.strictObject({
 });
 export type Alert = z.infer<typeof Alert>;
 
+/** A browser's push subscription, as its toJSON() gives it. Unknown fields are dropped. */
+export const PushSubscriptionData = z.object({
+  endpoint: z.url({ protocol: /^https$/ }).max(2000),
+  keys: z.object({
+    p256dh: z.string().min(1).max(200),
+    auth: z.string().min(1).max(100),
+  }),
+});
+export type PushSubscriptionData = z.infer<typeof PushSubscriptionData>;
+
 export const ClientMessage = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("join"), role: Role, device: DeviceName }),
   z.strictObject({ type: z.literal("event"), heard: Heard }),
   z.strictObject({ type: z.literal("ack"), alertId: z.string().min(1).max(100) }),
+  z.strictObject({ type: z.literal("subscribe"), subscription: PushSubscriptionData }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessage>;
 
@@ -65,6 +76,7 @@ export const ServerMessage = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("acked"), alertId: z.string(), ack: Ack }),
   z.strictObject({ type: z.literal("history"), alerts: z.array(Alert) }),
+  z.strictObject({ type: z.literal("subscribed") }),
   z.strictObject({ type: z.literal("error"), error: z.string() }),
 ]);
 export type ServerMessage = z.infer<typeof ServerMessage>;

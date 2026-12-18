@@ -1,13 +1,13 @@
 import {
   DEVICE_NAME_MAX,
   HEIMDALL_SOUNDS,
+  SOUND_LABELS,
   createEar,
   heardFrom,
   type EarEvent,
   type Frame,
 } from "@heimdall/shared";
 import { useEffect, useRef, useState } from "react";
-import { SOUND_LABELS } from "./labels.ts";
 import { startListening, type Listener } from "./listen.ts";
 import { Alerts, Flash, HubStatusLine, useHub } from "./receiving.tsx";
 
