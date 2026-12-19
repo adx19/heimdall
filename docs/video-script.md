@@ -2,7 +2,7 @@
 
 Target 2:50, hard limit 3:00. Burned-in captions for every spoken line, since the people Heimdall is for may not hear the narration. Every sound in the video is also shown on screen as text.
 
-Set-up: the deployed app (Amplify URL) on a laptop in the kitchen as the ear, and an Android phone as the receiver, screen recorded on both. A second browser window on the laptop as a family member's receiver. Clips from `fixtures/clips/` played through the laptop's speakers.
+Set-up: the deployed app (https://main.d2o3ns11z79oer.amplifyapp.com) on a laptop in the kitchen as the ear, and an Android phone as the receiver, screen recorded on both. A second browser window on the laptop as a family member's receiver. Clips from `fixtures/clips/` played through the laptop's speakers.
 
 | Time      | On screen                                                                                                                                         | Narration and captions                                                                                                                                                                                            |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

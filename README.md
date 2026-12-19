@@ -7,6 +7,8 @@ Sound recognition runs on the ear device with Google's YAMNet model (through Med
 
 Built solo for Winter Hacks (WeMakeDevs x AWS Builder Center, December 2026), Open track.
 
+**Live on AWS:** https://main.d2o3ns11z79oer.amplifyapp.com (the AWS SAM stack `heimdall` in ap-southeast-2, Sydney). Sign up, sign in with the same account on two devices, and open **Ear** on one and **Receiver** on the other.
+
 <p>
   <img src="docs/screenshots/alert-doorbell-phone-light.png" alt="A phone screen filled in blue: a bell icon, Doorbell, Hall, Heard at a time, and a large Got it button" width="200">
   <img src="docs/screenshots/receiver-phone-dark.png" alt="The receiver in the dark theme: connected, alerts on, and a history with Missed and Acknowledged badges" width="200">
