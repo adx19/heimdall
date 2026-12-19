@@ -11,6 +11,10 @@ export const CLIP_EXPECTATIONS: Record<string, Partial<Record<HeimdallSound, num
   "smoke-alarm": { smoke_alarm: 1 },
   "baby-crying": { baby_crying: 1 },
   "cooker-whistles": { whistle: 3 },
+  // Long tonal whistles: one whistle each, and never a smoke alarm (YAMNet also scores them as "Alarm").
+  "kettle-whistle": { whistle: 1 },
+  "gas-kettle-whistle": { whistle: 1 },
+  "cooker-long-whistle": { whistle: 1 },
   mixer: {},
   "tv-talk": {},
   "running-water": {},
@@ -77,3 +81,40 @@ for (const [clip, expected] of Object.entries(CLIP_EXPECTATIONS)) {
     }
   });
 }
+
+test("the ear asks for the raw microphone: no echo cancellation, noise suppression or gain control", async ({
+  baseURL,
+}) => {
+  // Those are for voice calls and can remove a steady tone such as a whistle or an alarm.
+  const browser = await chromium.launch({
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  });
+  const page = await (await browser.newContext({ baseURL, permissions: ["microphone"] })).newPage();
+  try {
+    await page.addInitScript(() => {
+      const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = async (constraints) => {
+        const stream = await original(constraints);
+        const settings = stream.getAudioTracks()[0]?.getSettings();
+        Object.assign(window, { microphone: { asked: constraints?.audio, got: settings } });
+        return stream;
+      };
+    });
+    await page.goto("/#/ear");
+    await page.getByRole("button", { name: "Start listening" }).click();
+    await expect(page.getByRole("button", { name: "Stop listening" })).toBeVisible({
+      timeout: 30_000,
+    });
+    const { asked, got } = (await page.evaluate(
+      () => (window as { microphone?: unknown }).microphone,
+    )) as {
+      asked: Record<string, unknown>;
+      got: Record<string, unknown>;
+    };
+    const off = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    expect(asked).toMatchObject(off);
+    expect(got).toMatchObject(off);
+  } finally {
+    await browser.close();
+  }
+});

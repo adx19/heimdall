@@ -96,6 +96,28 @@ describe("sound detector", () => {
   });
 });
 
+describe("smoke alarm and whistles", () => {
+  /** Frames with both a smoke alarm score and a whistle score. */
+  const both = (smoke: number, whistle: number, ms: number): Frame[] =>
+    frames("smoke_alarm", [[smoke, ms]]).map((f) => ({ ...f, scores: { ...f.scores, whistle } }));
+
+  test("a loud whistle that also scores as an alarm is a whistle, never a smoke alarm", () => {
+    const events = run([...both(0.96, 0.89, 10_000), ...both(0, 0, 5_000)]);
+    expect(starts(events, "smoke_alarm")).toHaveLength(0);
+    expect(whistles(events)).toHaveLength(1);
+  });
+
+  test("an alarm that clearly dominates the whistle score is still a smoke alarm", () => {
+    const events = run(both(0.9, 0.02, 5_000));
+    expect(starts(events, "smoke_alarm")).toHaveLength(1);
+  });
+
+  test("a smoke alarm during cooking is heard once the alarm clearly dominates", () => {
+    const events = run([...both(0.8, 0.7, 4_000), ...both(0.9, 0.2, 4_000)]);
+    expect(starts(events, "smoke_alarm")).toHaveLength(1);
+  });
+});
+
 describe("whistle counter", () => {
   test("one long whistle counts once", () => {
     const events = run(

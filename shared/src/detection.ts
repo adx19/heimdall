@@ -29,6 +29,12 @@ export const DETECTION = {
     baby_crying: { on: 0.3, minOnMs: 1000, off: 0.1, minGapMs: 3000, cooldownMs: 30_000 },
     whistle: { on: 0.12, minOnMs: 1000, off: 0.05, minGapMs: 2000, cooldownMs: 0 },
   } satisfies Record<HeimdallSound, DetectorConfig>,
+  /**
+   * YAMNet also scores a loud tonal whistle (a cooker or kettle) as "Alarm", up to 0.96. A frame
+   * counts towards a smoke alarm only when its alarm score is at least this many times its whistle
+   * score: real smoke alarms score almost nothing as a whistle (under 0.02 on the test clip).
+   */
+  smokeOverWhistle: 3,
   whistle: {
     /** A cooking session restarts after this long with no whistle. */
     sessionResetMs: 20 * 60_000,
@@ -89,7 +95,8 @@ export function createEar({ whistleTarget }: { whistleTarget: number }) {
   let lastWhistleActivity: number | null = null;
 
   return {
-    push(frame: Frame): EarEvent[] {
+    push(input: Frame): EarEvent[] {
+      const frame = withoutWhistleAlarm(input);
       const events: EarEvent[] = [];
       for (const sound of HEIMDALL_SOUNDS) {
         const change = stepDetector(
@@ -112,6 +119,13 @@ export function createEar({ whistleTarget }: { whistleTarget: number }) {
       return events;
     },
   };
+
+  /** Drops the smoke alarm score in a frame where it does not clearly dominate the whistle score. */
+  function withoutWhistleAlarm(frame: Frame): Frame {
+    const { smoke_alarm, whistle } = frame.scores;
+    if (smoke_alarm >= DETECTION.smokeOverWhistle * whistle) return frame;
+    return { ...frame, scores: { ...frame.scores, smoke_alarm: 0 } };
+  }
 
   function countWhistle(t: number): EarEvent[] {
     const quietFor = lastWhistleActivity === null ? 0 : t - lastWhistleActivity;
