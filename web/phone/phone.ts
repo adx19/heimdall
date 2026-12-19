@@ -219,13 +219,21 @@ export class PhoneTab {
     throw new Error(`The phone did not show "${text}" within ${timeoutMs / 1000} s.`);
   }
 
-  /** A screenshot of this tab only, saved to web/phone-output (git-ignored). */
+  /**
+   * Saves a screenshot of this tab to web/phone-output (git-ignored). Chrome draws only the tab in front, so it is brought forward
+   * first. A screenshot is a record, not a check: if it still fails, the test carries on.
+   */
   async screenshot(name: string) {
-    const { data } = (await this.send("Page.captureScreenshot", { format: "png" })) as {
-      data: string;
-    };
-    mkdirSync(OUTPUT, { recursive: true });
-    writeFileSync(join(OUTPUT, `${name}.png`), Buffer.from(data, "base64"));
+    try {
+      await this.send("Page.bringToFront");
+      const { data } = (await this.send("Page.captureScreenshot", { format: "png" })) as {
+        data: string;
+      };
+      mkdirSync(OUTPUT, { recursive: true });
+      writeFileSync(join(OUTPUT, `${name}.png`), Buffer.from(data, "base64"));
+    } catch (error) {
+      console.log(`Screenshot ${name} skipped: ${(error as Error).message}`);
+    }
   }
 
   async close() {
