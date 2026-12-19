@@ -133,6 +133,14 @@ Status (Fri 18 Dec, evening):
 - `docs/submission.md`: the event's requirements as a checklist, the steps before recording, and the facts the form needs (the writeup itself goes on the form).
 - `docs/video-script.md`: a 2:50 script with times, screens, narration as burned-in captions, and recording notes; it ends on the AWS console.
 
+## 19 Dec: live on AWS, detection fixes
+
+- Live at https://main.d2o3ns11z79oer.amplifyapp.com (stack `heimdall`, ap-southeast-2). The user's first live check: the laptop ear heard a cooker whistle and the phone got the alert, and then also a false smoke alarm.
+- Fixed: YAMNet also scores a loud tonal whistle as "Alarm" (up to 0.96). A frame now counts towards a smoke alarm only when its smoke score is at least 3 times its whistle score. Three CC0 clips with long whistles (two kettles and a pressure cooker) are now clip tests: one whistle each, no smoke alarm. Two of them set off the smoke alarm before the fix.
+- The ear already asked for the raw microphone (no echo cancellation, noise suppression or gain control); a test now checks it asks for and gets that. Why clips played through Windows Media Player were not detected on the live site is not explained yet; the cause is likely outside the browser.
+- The phone test brings its tab forward before screenshots and carries on if one fails; not rerun (phone not connected).
+- Redeployed with the fix (about 11:25).
+
 ## Next
 
-Deploy (when AWS access works), the live check, the phone test with site vibration on, then B7 (recording) and B8 (submission).
+The phone test rerun, the live check, the phone test with site vibration on, then B7 (recording) and B8 (submission).
