@@ -8,7 +8,7 @@ The writeup is written on the event's form, not here. This page is the checklist
 
 - [x] Public repository: https://github.com/adx19/heimdall
 - [x] Work started on or after Thu 17 Dec 2026, 08:00 IST (first commit 17 Dec).
-- [x] Uses AWS, deployed: the SAM stack `heimdall` (`api/template.yaml`) in ap-southeast-2, deployed with `scripts/deploy.ps1` on 19 Dec 2026. Live at https://main.d2o3ns11z79oer.amplifyapp.com.
+- [x] Uses AWS, deployed: the SAM stack `heimdall` (`api/template.yaml`) in ap-southeast-2, deployed with `scripts/deploy.ps1` on 19 Dec 2026 (redeployed 20 Dec 2026). Live at https://main.du5gw32g4zxzf.amplifyapp.com.
 - [ ] Demo video on YouTube, 3 minutes or less, public or unlisted, showing Heimdall working on AWS. Script: [video-script.md](video-script.md).
 - [ ] Short writeup on the event's form.
 
@@ -31,7 +31,7 @@ The writeup is written on the event's form, not here. This page is the checklist
 - **Not AWS, and why:** sound recognition runs in the ear's browser (YAMNet through MediaPipe), so audio never leaves the device; push alerts go through each browser's own push service (Web Push), sent from Lambda.
 - **Repository:** https://github.com/adx19/heimdall
 - **Video:** (YouTube link)
-- **Live app:** https://main.d2o3ns11z79oer.amplifyapp.com
+- **Live app:** https://main.du5gw32g4zxzf.amplifyapp.com
 
 ## After submitting
 
